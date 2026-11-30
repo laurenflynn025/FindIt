@@ -21,7 +21,7 @@
   },
   "homepage": "https://github.com/laurenflynn025/FindIt#readme",
   "dependencies": {
-    "bcryptjs": "^3.0.3",
+    "bcrypt": "^6.0.0",
     "express": "^5.3.0",
     "express-handlebars": "^9.0.6",
     "express-session": "^1.19.0",
