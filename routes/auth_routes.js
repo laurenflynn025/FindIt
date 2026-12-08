@@ -143,7 +143,7 @@ router
   .post(redirectIfAuthenticated, async (req, res) => {
     const body = req.body || {};
     let email = xss(body.email || '');
-    const password = body.password;
+    let password = body.password;
 
     let errors = [];
     try {
