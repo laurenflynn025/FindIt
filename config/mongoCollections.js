@@ -16,3 +16,4 @@ export const reports = getCollectionFn('reports');
 export const claims = getCollectionFn('claims');
 export const matches = getCollectionFn('matches');
 export const conversations = getCollectionFn('conversations');
+export const notifications = getCollectionFn('notifications');
