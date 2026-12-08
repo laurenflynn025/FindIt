@@ -9,6 +9,20 @@
   <body>
     <header>
       <a href="/">FindIt</a>
+      <nav aria-label="Main">
+        <ul class="nav-links">
+          <li><a href="/reports/map">Map</a></li>
+          {{#if isLoggedIn}}
+            <li><a href="/reports/new">Report an item</a></li>
+            <li>
+              <a href="/conversations">Messages{{#if unreadMessageCount}} <span class="nav-count">{{unreadMessageCount}}<span class="visually-hidden"> unread</span></span>{{/if}}</a>
+            </li>
+            <li>
+              <a href="/notifications">Notifications{{#if unreadNotificationCount}} <span class="nav-count">{{unreadNotificationCount}}<span class="visually-hidden"> unread</span></span>{{/if}}</a>
+            </li>
+          {{/if}}
+        </ul>
+      </nav>
     </header>
     <main>
       {{{body}}}

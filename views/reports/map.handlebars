@@ -1,0 +1,71 @@
+<h1>Map of lost and found items</h1>
+<p>Open reports are shown as pins. Red pins are lost items and green pins are found items. Click a pin to see a summary.</p>
+
+<form id="map-filters" class="filters" action="/reports/map" method="get" novalidate>
+  <div class="form-group">
+    <label for="filter-keyword">Keyword</label>
+    <input type="text" id="filter-keyword" name="keyword" maxlength="100" />
+  </div>
+  <div class="form-group">
+    <label for="filter-category">Category</label>
+    <select id="filter-category" name="category">
+      <option value="">All categories</option>
+      {{#each categories}}
+        <option value="{{this}}">{{this}}</option>
+      {{/each}}
+    </select>
+  </div>
+  <div class="form-group">
+    <label for="filter-type">Lost or found</label>
+    <select id="filter-type" name="type">
+      <option value="">Both</option>
+      <option value="lost">Lost</option>
+      <option value="found">Found</option>
+    </select>
+  </div>
+  <div class="form-group">
+    <label for="filter-date-from">From date</label>
+    <input type="date" id="filter-date-from" name="dateFrom" max="{{maxDate}}" />
+  </div>
+  <div class="form-group">
+    <label for="filter-date-to">To date</label>
+    <input type="date" id="filter-date-to" name="dateTo" max="{{maxDate}}" />
+  </div>
+  <div class="form-group">
+    <label for="filter-distance">Within</label>
+    <select id="filter-distance" name="distance" aria-describedby="distance-help">
+      <option value="">Any distance</option>
+      <option value="0.5">0.5 miles</option>
+      <option value="1">1 mile</option>
+      <option value="2">2 miles</option>
+      <option value="5">5 miles</option>
+      <option value="10">10 miles</option>
+      <option value="25">25 miles</option>
+    </select>
+    <p id="distance-help" class="help">To filter by distance, click the map to choose a center point.</p>
+  </div>
+  <input type="hidden" id="filter-latitude" name="latitude" />
+  <input type="hidden" id="filter-longitude" name="longitude" />
+  <div id="map-errors" class="form-errors" role="alert" hidden></div>
+  <div class="button-row">
+    <button type="submit">Apply filters</button>
+    <button type="button" id="clear-filters" class="button-secondary">Clear filters</button>
+  </div>
+</form>
+
+<p id="map-status" role="status">Loading reports...</p>
+<ul class="map-legend">
+  <li><span class="legend-dot legend-lost"></span> Lost</li>
+  <li><span class="legend-dot legend-found"></span> Found</li>
+  <li><span class="legend-dot legend-center"></span> Search center</li>
+</ul>
+<div id="reports-map" class="map map-large"></div>
+<noscript><p>The map needs JavaScript to load the report pins.</p></noscript>
+
+<h2>Reports on the map</h2>
+<ul id="map-results" class="map-results"></ul>
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script src="/public/js/validation.js"></script>
+<script src="/public/js/report_map.js"></script>

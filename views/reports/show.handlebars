@@ -1,0 +1,181 @@
+<article class="report-detail">
+  <h1>{{report.title}}</h1>
+  <p class="report-badges">
+    <span class="badge type-{{report.type}}">{{report.typeLabel}}</span>
+    <span class="badge {{report.statusClass}}">{{report.status}}</span>
+  </p>
+
+  <dl class="report-facts">
+    <dt>Category</dt>
+    <dd>{{report.category}}</dd>
+    <dt>{{#if report.isLost}}Date lost{{else}}Date found{{/if}}</dt>
+    <dd><time datetime="{{report.dateString}}">{{report.dateString}}</time></dd>
+    <dt>Location</dt>
+    <dd>{{#if report.locationDescription}}{{report.locationDescription}}{{else}}Marked on the map below{{/if}}</dd>
+    <dt>Reported</dt>
+    <dd>{{report.createdAtText}}</dd>
+  </dl>
+
+  <h2>Description</h2>
+  <p class="report-description">{{report.description}}</p>
+
+  {{#if report.hasPhotos}}
+    <h2>Photos</h2>
+    <ul class="photo-list">
+      {{#each report.photos}}
+        <li><img src="{{this}}" alt="Photo of {{../report.title}}" /></li>
+      {{/each}}
+    </ul>
+  {{/if}}
+
+  <h2>Where</h2>
+  <p class="help">The marker shows where the item was {{#if report.isLost}}lost{{else}}found{{/if}}.</p>
+  <div id="report-location-map" class="map map-small" data-latitude="{{report.latitude}}" data-longitude="{{report.longitude}}" data-type="{{report.type}}"></div>
+</article>
+
+{{#if isOwner}}
+  <section class="panel" aria-labelledby="manage-heading">
+    <h2 id="manage-heading">Manage this report</h2>
+    {{#if pendingClaimCount}}
+      <p>You have {{pendingClaimCount}} claim(s) waiting for your review.</p>
+    {{/if}}
+    {{#if canEdit}}
+      <p><a class="button" href="/reports/{{report._id}}/edit">Edit report</a></p>
+    {{/if}}
+  </section>
+{{/if}}
+
+{{#if returnFlow}}
+  <section class="panel return-flow" aria-labelledby="return-heading">
+    <h2 id="return-heading">Returning the item</h2>
+    {{#if returnFlow.returned}}
+      <p>This item has been returned. The finder handed it over and the owner confirmed it.</p>
+    {{else}}
+      {{#if returnFlow.isFinder}}
+        <p>You approved the claim from <strong>{{returnFlow.otherUsername}}</strong>. Use messages to arrange the return.</p>
+        {{#if returnFlow.waitingForOwner}}
+          <p>You marked the item as handed over. Waiting for {{returnFlow.otherUsername}} to confirm they got it.</p>
+        {{/if}}
+      {{/if}}
+      {{#if returnFlow.isClaimant}}
+        <p>Your claim was approved by <strong>{{returnFlow.otherUsername}}</strong>. Use messages to arrange the return.</p>
+        {{#unless returnFlow.handedOver}}
+          <p>Once the finder marks the item as handed over, you can confirm you got it back here.</p>
+        {{/unless}}
+      {{/if}}
+
+      <div class="button-row">
+        {{#if returnFlow.canMarkHandedOver}}
+          <form action="/claims/{{returnFlow._id}}/handed-over" method="post">
+            <input type="hidden" name="reportId" value="{{report._id}}" />
+            <button type="submit">Mark as handed over</button>
+          </form>
+        {{/if}}
+        {{#if returnFlow.canConfirm}}
+          <form action="/claims/{{returnFlow._id}}/confirm-return" method="post">
+            <input type="hidden" name="reportId" value="{{report._id}}" />
+            <button type="submit">I got my item back</button>
+          </form>
+        {{/if}}
+        {{#if returnFlow.canCancel}}
+          <form action="/claims/{{returnFlow._id}}/cancel-approval" method="post" class="confirm-action" data-confirm="Cancel this approval? The item will go back to Found.">
+            <input type="hidden" name="reportId" value="{{report._id}}" />
+            <button type="submit" class="button-secondary">Return fell through: cancel approval</button>
+          </form>
+        {{/if}}
+      </div>
+    {{/if}}
+    <form action="/conversations/claim/{{returnFlow._id}}" method="post">
+      <button type="submit" class="button-secondary">Message {{returnFlow.otherUsername}}</button>
+    </form>
+  </section>
+{{/if}}
+
+{{#if report.isFound}}
+  {{#unless isOwner}}
+    <section class="panel" aria-labelledby="claim-heading">
+      <h2 id="claim-heading">Is this yours?</h2>
+      {{#if isLoggedIn}}
+        {{#if myClaimPending}}
+          <p>Your claim is waiting for the finder's review. You will get a notification when they respond.</p>
+        {{/if}}
+        {{#if myClaimApproved}}
+          <p>Your claim on this item was approved. See "Returning the item" above.</p>
+        {{/if}}
+        {{#if myClaimDenied}}
+          <p>Your claim on this item was denied.</p>
+        {{/if}}
+        {{#if myClaimCancelled}}
+          <p>Your earlier claim was cancelled. You can send a new claim below.</p>
+        {{/if}}
+        {{#if canClaim}}
+          <form id="claim-form" action="/claims" method="post" novalidate>
+            <input type="hidden" name="reportId" value="{{report._id}}" />
+            <p class="verification-question"><strong>The finder asks:</strong> {{report.verificationQuestion}}</p>
+            <div class="form-group">
+              <label for="claim-answer">Your answer</label>
+              <textarea id="claim-answer" name="answer" rows="3" maxlength="300"></textarea>
+            </div>
+            {{#if myLostReports}}
+              <div class="form-group">
+                <label for="claim-lost-report">Link one of your lost reports (optional)</label>
+                <select id="claim-lost-report" name="lostReportId">
+                  <option value="">Do not link a report</option>
+                  {{#each myLostReports}}
+                    <option value="{{_id}}">{{title}} ({{dateString}})</option>
+                  {{/each}}
+                </select>
+              </div>
+            {{/if}}
+            <div id="claim-errors" class="form-errors" role="alert" hidden></div>
+            <button type="submit">Submit claim</button>
+          </form>
+          <p id="claim-success" class="form-success" role="status" hidden></p>
+        {{else}}
+          {{#unless myClaim}}
+            <p>This item cannot be claimed right now.</p>
+          {{/unless}}
+        {{/if}}
+      {{else}}
+        <p><a href="/signin">Sign in</a> to claim this item.</p>
+      {{/if}}
+    </section>
+  {{/unless}}
+{{/if}}
+
+{{#unless isOwner}}
+  <section class="panel" aria-labelledby="message-heading">
+    <h2 id="message-heading">Message the {{#if report.isLost}}owner{{else}}finder{{/if}}</h2>
+    {{#if isLoggedIn}}
+      <form action="/conversations" method="post">
+        <input type="hidden" name="reportId" value="{{report._id}}" />
+        {{#if myOppositeReports}}
+          <div class="form-group">
+            <label for="my-report">Link one of your {{oppositeTypeLabel}} reports (optional)</label>
+            <select id="my-report" name="myReportId">
+              <option value="">Do not link a report</option>
+              {{#each myOppositeReports}}
+                <option value="{{_id}}">{{title}} ({{dateString}})</option>
+              {{/each}}
+            </select>
+          </div>
+        {{/if}}
+        <button type="submit" class="button-secondary">Send a message</button>
+      </form>
+      <p class="help">Messages stay inside FindIt, so you do not have to share your contact details.</p>
+    {{else}}
+      <p><a href="/signin">Sign in</a> to send a message.</p>
+    {{/if}}
+  </section>
+{{/unless}}
+
+{{#if canDelete}}
+  <form action="/reports/{{report._id}}/delete" method="post" class="confirm-action delete-report" data-confirm="Delete this report? Its matches and claims will be removed. This cannot be undone.">
+    <button type="submit" class="button-danger">Delete report</button>
+  </form>
+{{/if}}
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script src="/public/js/validation.js"></script>
+<script src="/public/js/report_show.js"></script>

@@ -1,0 +1,10 @@
+<h1>Report an item</h1>
+<form id="report-form" action="/reports" method="post" novalidate>
+  {{> reportFormFields}}
+  <button type="submit">Submit report</button>
+</form>
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script src="/public/js/validation.js"></script>
+<script src="/public/js/report_form.js"></script>

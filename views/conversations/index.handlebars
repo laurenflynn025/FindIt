@@ -1,0 +1,23 @@
+<h1>Messages</h1>
+{{#if hasConversations}}
+  <ul class="conversation-list">
+    {{#each conversations}}
+      <li class="conversation-item{{#if unread}} unread{{/if}}">
+        <p class="conversation-with">
+          <a href="/conversations/{{_id}}">{{otherUsername}}</a>
+          {{#if unread}}<span class="badge badge-new">New</span>{{/if}}
+        </p>
+        <p class="conversation-about">
+          About:
+          {{#if lostReport}}lost item "{{lostReport.title}}"{{/if}}
+          {{#if lostReport}}{{#if foundReport}} and {{/if}}{{/if}}
+          {{#if foundReport}}found item "{{foundReport.title}}"{{/if}}
+        </p>
+        <p class="conversation-preview">{{#if lastMessageFromMe}}You: {{/if}}{{lastMessagePreview}}</p>
+        <p class="conversation-time"><time datetime="{{lastMessageAt}}">{{lastMessageText}}</time></p>
+      </li>
+    {{/each}}
+  </ul>
+{{else}}
+  <p>You have no conversations yet. You can message someone from a report page or from your matches.</p>
+{{/if}}

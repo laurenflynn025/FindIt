@@ -1,0 +1,25 @@
+<h1>Notifications</h1>
+{{#if hasUnread}}
+  <form action="/notifications/read-all" method="post">
+    <button type="submit" class="button-secondary">Mark all as read</button>
+  </form>
+{{/if}}
+{{#if hasNotifications}}
+  <ul class="notification-list">
+    {{#each notifications}}
+      <li class="notification{{#unless read}} unread{{/unless}}">
+        <p>
+          <span class="badge">{{typeLabel}}</span>
+          {{#unless read}}<span class="badge badge-new">New</span>{{/unless}}
+          {{message}}
+        </p>
+        <p class="notification-time"><time datetime="{{createdAtIso}}">{{createdAtText}}</time></p>
+        <form action="/notifications/{{_id}}/open" method="post">
+          <button type="submit" class="link-button">View</button>
+        </form>
+      </li>
+    {{/each}}
+  </ul>
+{{else}}
+  <p>You have no notifications yet. You will be notified about new matches, responses to claims and confirmed returns.</p>
+{{/if}}
