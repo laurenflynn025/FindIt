@@ -3,7 +3,8 @@ const app = express();
 import session from 'express-session';
 import exphbs from 'express-handlebars';
 import configRoutes from './routes/index.js';
-import {requestLogger} from './middleware.js';
+import {requestLogger, attachNavData} from './middleware.js';
+import {ensureIndexes} from './data/index.js';
 
 app.use(express.json());
 app.use(express.urlencoded({extended: true}));
@@ -20,12 +21,19 @@ app.use(
 );
 
 app.use(requestLogger);
+app.use(attachNavData);
 
-app.engine('handlebars', exphbs.engine({defaultLayout: 'main'}));
+app.engine(
+  'handlebars',
+  exphbs.engine({defaultLayout: 'main', partialsDir: 'views/partials'})
+);
 
 app.set('view engine', 'handlebars');
 
 configRoutes(app);
+
+// 2dsphere/text indexes for reports and unique keys for matches and conversations
+await ensureIndexes();
 
 
 app.listen(3000, () => {
