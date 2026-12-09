@@ -1,3 +1,307 @@
 .errors {
     color: #a3162f;
 }
+
+/* ------------------------------------------------------------------------
+   Reports, map, claims, messaging and notifications
+   ------------------------------------------------------------------------ */
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.nav-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  list-style: none;
+  margin: 0.5rem 0;
+  padding: 0;
+}
+
+.nav-count {
+  display: inline-block;
+  min-width: 1.4em;
+  padding: 0 0.4em;
+  border-radius: 999px;
+  background: #c62828;
+  color: #fff;
+  font-size: 0.8em;
+  text-align: center;
+}
+
+.form-group {
+  margin-bottom: 1rem;
+}
+
+.form-group label {
+  display: block;
+  font-weight: bold;
+  margin-bottom: 0.25rem;
+}
+
+.form-group input[type="text"],
+.form-group input[type="date"],
+.form-group select,
+.form-group textarea {
+  width: 100%;
+  max-width: 36rem;
+  box-sizing: border-box;
+  padding: 0.4rem;
+}
+
+fieldset {
+  margin-bottom: 1rem;
+}
+
+.help {
+  color: #555;
+  font-size: 0.9em;
+  margin: 0.25rem 0;
+}
+
+.form-errors {
+  border: 1px solid #c62828;
+  background: #fdecea;
+  color: #8e0000;
+  padding: 0.5rem 1rem;
+  margin-bottom: 1rem;
+}
+
+.form-success {
+  border: 1px solid #2e7d32;
+  background: #e8f5e9;
+  color: #1b5e20;
+  padding: 0.5rem 1rem;
+}
+
+.button-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0.5rem 0;
+}
+
+.button-danger {
+  background: #c62828;
+  color: #fff;
+  border: none;
+  padding: 0.5rem 1rem;
+  cursor: pointer;
+}
+
+.link-button {
+  background: none;
+  border: none;
+  padding: 0;
+  color: #1565c0;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.panel {
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  padding: 0.5rem 1rem;
+  margin: 1rem 0;
+}
+
+.badge {
+  display: inline-block;
+  padding: 0.1rem 0.5rem;
+  border-radius: 4px;
+  background: #eee;
+  font-size: 0.85em;
+}
+
+.badge.type-lost {
+  background: #fdecea;
+  color: #8e0000;
+}
+
+.badge.type-found {
+  background: #e8f5e9;
+  color: #1b5e20;
+}
+
+.badge-new {
+  background: #1565c0;
+  color: #fff;
+}
+
+.status-claim-pending,
+.status-approved {
+  background: #fff8e1;
+  color: #6d4c00;
+}
+
+.status-returned {
+  background: #e3f2fd;
+  color: #0d47a1;
+}
+
+.status-closed {
+  background: #eceff1;
+  color: #37474f;
+}
+
+.report-facts dt {
+  font-weight: bold;
+}
+
+.report-facts dd {
+  margin: 0 0 0.5rem 0;
+}
+
+.report-description {
+  white-space: pre-wrap;
+}
+
+.photo-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  list-style: none;
+  padding: 0;
+}
+
+.photo-list img {
+  max-width: 220px;
+  height: auto;
+}
+
+/* Maps (Leaflet needs an explicit height) */
+.map {
+  width: 100%;
+  border: 1px solid #ccc;
+}
+
+.map-small {
+  height: 260px;
+  max-width: 40rem;
+}
+
+.map-picker {
+  height: 320px;
+  max-width: 40rem;
+  margin-bottom: 0.5rem;
+}
+
+.map-large {
+  height: 480px;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1rem;
+  align-items: flex-end;
+}
+
+.filters .form-group {
+  min-width: 10rem;
+}
+
+.map-legend {
+  display: flex;
+  gap: 1rem;
+  list-style: none;
+  padding: 0;
+}
+
+.legend-dot {
+  display: inline-block;
+  width: 0.8rem;
+  height: 0.8rem;
+  border-radius: 50%;
+  vertical-align: middle;
+}
+
+.legend-lost {
+  background: #c62828;
+}
+
+.legend-found {
+  background: #2e7d32;
+}
+
+.legend-center {
+  background: #1565c0;
+}
+
+.map-popup p {
+  margin: 0.2rem 0;
+}
+
+.map-popup-title {
+  font-weight: bold;
+}
+
+/* Messaging */
+.conversation-list,
+.notification-list {
+  list-style: none;
+  padding: 0;
+}
+
+.conversation-item,
+.notification {
+  border-bottom: 1px solid #ddd;
+  padding: 0.5rem 0;
+}
+
+.conversation-item p,
+.notification p {
+  margin: 0.2rem 0;
+}
+
+.conversation-item.unread,
+.notification.unread {
+  background: #f3f8ff;
+}
+
+.conversation-preview,
+.conversation-time,
+.notification-time {
+  color: #555;
+  font-size: 0.9em;
+}
+
+.message-list {
+  list-style: none;
+  padding: 0;
+  max-width: 40rem;
+}
+
+.message {
+  background: #f1f1f1;
+  border-radius: 8px;
+  padding: 0.4rem 0.8rem;
+  margin: 0.5rem 2rem 0.5rem 0;
+}
+
+.message.mine {
+  background: #e3f2fd;
+  margin: 0.5rem 0 0.5rem 2rem;
+}
+
+.message p {
+  margin: 0.2rem 0;
+}
+
+.message-meta {
+  font-size: 0.85em;
+  color: #555;
+}
+
+.message-text {
+  white-space: pre-wrap;
+}

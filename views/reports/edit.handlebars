@@ -1,0 +1,11 @@
+<h1>Edit report</h1>
+<form id="report-form" action="/reports/{{report._id}}/edit" method="post" novalidate>
+  {{> reportFormFields isEdit=true}}
+  <button type="submit">Save changes</button>
+  <a href="/reports/{{report._id}}">Cancel</a>
+</form>
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script src="/public/js/validation.js"></script>
+<script src="/public/js/report_form.js"></script>

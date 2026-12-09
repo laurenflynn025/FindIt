@@ -189,3 +189,193 @@ export const idCheck = (id, fieldName) => {
 
   return trimmed;
 };
+
+// ---------------------------------------------------------------------------
+// Report, claim and message checks (used by data/reports.js, data/claims.js,
+// data/conversations.js and their routes). The same rules are copied into
+// public/js/validation.js for the client side.
+// ---------------------------------------------------------------------------
+
+export const REPORT_TYPES = ['lost', 'found'];
+
+export const REPORT_CATEGORIES = [
+  'Electronics',
+  'Clothing',
+  'ID Cards',
+  'Keys',
+  'Bags',
+  'Wallets',
+  'Jewelry',
+  'Books',
+  'Water Bottles',
+  'Other'
+];
+
+export const REPORT_STATUSES = [
+  'Lost',
+  'Found',
+  'Claim Pending',
+  'Approved',
+  'Returned',
+  'Closed'
+];
+
+//reports in these statuses still show on the map and are used for matching
+export const OPEN_STATUSES = ['Lost', 'Found', 'Claim Pending', 'Approved'];
+
+export const CLAIM_STATUSES = ['Pending', 'Approved', 'Denied', 'Cancelled'];
+
+//error with an HTTP status code, for "not found" and "not allowed" cases.
+//plain string errors are treated as 400 (bad input) by the routes.
+export class StatusError extends Error {
+  constructor(status, message) {
+    super(message);
+    this.status = status;
+  }
+}
+
+//turns any thrown value into {status, message} for the routes
+export const errorInfo = (e) => {
+  if (e instanceof StatusError) {
+    return {status: e.status, message: e.message};
+  }
+  if (typeof e === 'string') {
+    return {status: 400, message: e};
+  }
+  console.log(e);
+  return {status: 500, message: 'Something went wrong on our end. Please try again.'};
+};
+
+export const stringCheck = (str, fieldName, minLength, maxLength) => {
+  if (str === null || str === undefined) {
+    throw `${fieldName} must be provided`;
+  }
+  if (typeof str !== 'string') {
+    throw `${fieldName} must be a string`;
+  }
+
+  const trimmed = str.trim();
+  if (trimmed.length === 0) {
+    throw `${fieldName} cannot be empty`;
+  }
+  if (trimmed.length < minLength || trimmed.length > maxLength) {
+    throw `${fieldName} must be between ${minLength} and ${maxLength} characters long`;
+  }
+
+  return trimmed;
+};
+
+export const titleCheck = (title) => stringCheck(title, 'Title', 3, 100);
+
+export const descriptionCheck = (description) =>
+  stringCheck(description, 'Description', 10, 1000);
+
+export const categoryCheck = (category) => {
+  const trimmed = stringCheck(category, 'Category', 1, 50);
+  const found = REPORT_CATEGORIES.find(
+    (c) => c.toLowerCase() === trimmed.toLowerCase()
+  );
+  if (!found) {
+    throw `Category must be one of: ${REPORT_CATEGORIES.join(', ')}`;
+  }
+  return found;
+};
+
+export const reportTypeCheck = (type) => {
+  const lower = stringCheck(type, 'Report type', 1, 10).toLowerCase();
+  if (!REPORT_TYPES.includes(lower)) {
+    throw `Report type must be lost or found`;
+  }
+  return lower;
+};
+
+//accepts "YYYY-MM-DD" (what <input type="date"> sends) and returns a Date at
+//midnight UTC. The date cannot be in the future or before 2000.
+export const reportDateCheck = (date, fieldName = 'Date') => {
+  const trimmed = stringCheck(date, fieldName, 10, 10);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) {
+    throw `${fieldName} must be in YYYY-MM-DD format`;
+  }
+
+  const [year, month, day] = trimmed.split('-').map(Number);
+  const parsed = new Date(Date.UTC(year, month - 1, day));
+  if (
+    parsed.getUTCFullYear() !== year ||
+    parsed.getUTCMonth() !== month - 1 ||
+    parsed.getUTCDate() !== day
+  ) {
+    throw `${fieldName} is not a real calendar date`;
+  }
+  if (year < 2000) {
+    throw `${fieldName} cannot be before the year 2000`;
+  }
+
+  //allow one extra day so users in any time zone can pick "today"
+  const tomorrow = Date.now() + 24 * 60 * 60 * 1000;
+  if (parsed.getTime() > tomorrow) {
+    throw `${fieldName} cannot be in the future`;
+  }
+
+  return parsed;
+};
+
+const numberCheck = (value, fieldName, min, max) => {
+  if (value === null || value === undefined) {
+    throw `${fieldName} must be provided`;
+  }
+  let num = value;
+  if (typeof value === 'string') {
+    if (value.trim().length === 0) {
+      throw `${fieldName} cannot be empty`;
+    }
+    num = Number(value.trim());
+  }
+  if (typeof num !== 'number' || !Number.isFinite(num)) {
+    throw `${fieldName} must be a number`;
+  }
+  if (num < min || num > max) {
+    throw `${fieldName} must be between ${min} and ${max}`;
+  }
+  return num;
+};
+
+export const latitudeCheck = (lat) => numberCheck(lat, 'Latitude', -90, 90);
+
+export const longitudeCheck = (lng) => numberCheck(lng, 'Longitude', -180, 180);
+
+//search radius in miles
+export const distanceCheck = (miles) => numberCheck(miles, 'Distance', 0.1, 100);
+
+//optional short text such as "2nd floor of the library"
+export const locationDescriptionCheck = (text) => {
+  if (text === null || text === undefined) {
+    return '';
+  }
+  if (typeof text !== 'string') {
+    throw `Location description must be a string`;
+  }
+  const trimmed = text.trim();
+  if (trimmed.length > 100) {
+    throw `Location description cannot be longer than 100 characters`;
+  }
+  return trimmed;
+};
+
+export const verificationQuestionCheck = (question) =>
+  stringCheck(question, 'Verification question', 5, 200);
+
+export const reportStatusCheck = (status) => {
+  const trimmed = stringCheck(status, 'Status', 1, 20);
+  const found = REPORT_STATUSES.find(
+    (s) => s.toLowerCase() === trimmed.toLowerCase()
+  );
+  if (!found) {
+    throw `Status must be one of: ${REPORT_STATUSES.join(', ')}`;
+  }
+  return found;
+};
+
+export const claimAnswerCheck = (answer) =>
+  stringCheck(answer, 'Verification answer', 1, 300);
+
+export const messageTextCheck = (text) => stringCheck(text, 'Message', 1, 1000);

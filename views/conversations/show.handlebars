@@ -1,0 +1,37 @@
+<h1>Conversation with {{conversation.otherUsername}}</h1>
+<p class="conversation-about">
+  About:
+  {{#if conversation.lostReport}}
+    {{#if conversation.lostReport.deleted}}a deleted lost report{{else}}lost item <a href="/reports/{{conversation.lostReport._id}}">{{conversation.lostReport.title}}</a>{{/if}}
+  {{/if}}
+  {{#if conversation.lostReport}}{{#if conversation.foundReport}} and {{/if}}{{/if}}
+  {{#if conversation.foundReport}}
+    {{#if conversation.foundReport.deleted}}a deleted found report{{else}}found item <a href="/reports/{{conversation.foundReport._id}}">{{conversation.foundReport.title}}</a>{{/if}}
+  {{/if}}
+</p>
+<p><a href="/conversations">Back to all messages</a></p>
+
+<h2 class="visually-hidden">Messages</h2>
+<ol id="message-list" class="message-list" data-conversation-id="{{conversation._id}}" data-last-sent-at="{{lastSentAt}}" aria-live="polite">
+  {{#each messages}}
+    <li class="message{{#if isMine}} mine{{/if}}" data-message-id="{{_id}}">
+      <p class="message-meta"><strong>{{#if isMine}}You{{else}}{{senderUsername}}{{/if}}</strong> <time datetime="{{sentAt}}">{{sentAtText}}</time></p>
+      <p class="message-text">{{text}}</p>
+    </li>
+  {{/each}}
+</ol>
+{{#unless hasMessages}}
+  <p id="no-messages">No messages yet. Say hello and arrange how to return the item.</p>
+{{/unless}}
+
+<form id="message-form" action="/conversations/{{conversation._id}}/messages" method="post" novalidate>
+  <div class="form-group">
+    <label for="message-text">Your message</label>
+    <textarea id="message-text" name="text" rows="3" maxlength="1000"></textarea>
+  </div>
+  <div id="message-errors" class="form-errors" role="alert" hidden></div>
+  <button type="submit">Send</button>
+</form>
+
+<script src="/public/js/validation.js"></script>
+<script src="/public/js/conversation.js"></script>

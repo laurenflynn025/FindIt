@@ -1,0 +1,81 @@
+<div id="form-errors" class="form-errors" role="alert" {{#unless errors}}hidden{{/unless}}>
+  {{#if errors}}
+    <p>Please fix the following:</p>
+    <ul>
+      {{#each errors}}
+        <li>{{this}}</li>
+      {{/each}}
+    </ul>
+  {{/if}}
+</div>
+
+{{#if isEdit}}
+  <p>Report type: <strong>{{#if report.isLost}}Lost item{{else}}Found item{{/if}}</strong></p>
+  <input type="hidden" id="report-type-fixed" name="type" value="{{report.type}}" />
+{{else}}
+  <fieldset class="type-choice">
+    <legend>Did you lose or find this item?</legend>
+    <div>
+      <input type="radio" id="type-lost" name="type" value="lost" {{#if report.isLost}}checked{{/if}} />
+      <label for="type-lost">I lost it</label>
+    </div>
+    <div>
+      <input type="radio" id="type-found" name="type" value="found" {{#if report.isFound}}checked{{/if}} />
+      <label for="type-found">I found it</label>
+    </div>
+  </fieldset>
+{{/if}}
+
+<div class="form-group">
+  <label for="title">Title</label>
+  <input type="text" id="title" name="title" maxlength="100" value="{{report.title}}" placeholder="For example: Black iPhone 13 in a blue case" />
+</div>
+
+<div class="form-group">
+  <label for="description">Description</label>
+  <textarea id="description" name="description" rows="5" maxlength="1000" aria-describedby="description-help">{{report.description}}</textarea>
+  <p id="description-help" class="help">Colors, brand, size, anything that makes it easy to recognize (at least 10 characters).</p>
+</div>
+
+<div class="form-group">
+  <label for="category">Category</label>
+  <select id="category" name="category">
+    <option value="">Choose a category</option>
+    {{#each categories}}
+      <option value="{{value}}" {{#if selected}}selected{{/if}}>{{value}}</option>
+    {{/each}}
+  </select>
+</div>
+
+<div class="form-group">
+  <label for="date">Date lost or found</label>
+  <input type="date" id="date" name="date" max="{{maxDate}}" value="{{report.date}}" />
+</div>
+
+<fieldset class="location-fields">
+  <legend>Location</legend>
+  <p id="location-help" class="help">Click the map to mark where the item was lost or found.</p>
+  <div id="location-picker" class="map map-picker" data-latitude="{{report.latitude}}" data-longitude="{{report.longitude}}"></div>
+  <input type="hidden" id="latitude" name="latitude" value="{{report.latitude}}" />
+  <input type="hidden" id="longitude" name="longitude" value="{{report.longitude}}" />
+  <div class="form-group">
+    <label for="locationDescription">Location details (optional)</label>
+    <input type="text" id="locationDescription" name="locationDescription" maxlength="100" value="{{report.locationDescription}}" placeholder="For example: 2nd floor of the library" />
+  </div>
+</fieldset>
+
+{{#if isEdit}}
+  {{#if report.isFound}}
+    <div class="form-group" id="verification-group">
+      <label for="verificationQuestion">Verification question</label>
+      <input type="text" id="verificationQuestion" name="verificationQuestion" maxlength="200" value="{{report.verificationQuestion}}" aria-describedby="verification-help" />
+      <p id="verification-help" class="help">People who claim the item must answer this. Ask about something only the owner would know.</p>
+    </div>
+  {{/if}}
+{{else}}
+  <div class="form-group" id="verification-group" {{#unless report.isFound}}hidden{{/unless}}>
+    <label for="verificationQuestion">Verification question</label>
+    <input type="text" id="verificationQuestion" name="verificationQuestion" maxlength="200" value="{{report.verificationQuestion}}" aria-describedby="verification-help" />
+    <p id="verification-help" class="help">People who claim the item must answer this. Ask about something only the owner would know, for example "What is written inside?"</p>
+  </div>
+{{/if}}

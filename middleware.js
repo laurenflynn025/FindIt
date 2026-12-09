@@ -1,3 +1,6 @@
+import {getUnreadCount} from './data/notifications.js';
+import {getUnreadConversationCount} from './data/conversations.js';
+
 export const requestLogger = (req, res, next) => {
   const timestamp = new Date().toUTCString();
 
@@ -24,7 +27,7 @@ export const redirectIfAuthenticated = (req, res, next) => {
 
 export const requireAuthentication = (req, res, next) => {
   if(!req.session.user){
-    return res.redirect('/sigin');
+    return res.redirect('/signin');
   }
   next();
 };
@@ -37,5 +40,27 @@ export const requireAdmin = (req, res, next) => {
     });
   }
 
+  next();
+};
+
+
+// Makes the nav bar data available to every view (res.locals):
+// isLoggedIn, unreadNotificationCount, unreadMessageCount
+export const attachNavData = async (req, res, next) => {
+  res.locals.isLoggedIn = false;
+  res.locals.unreadNotificationCount = 0;
+  res.locals.unreadMessageCount = 0;
+  if (!req.session.user || !req.session.user._id) {
+    return next();
+  }
+  res.locals.isLoggedIn = true;
+  try {
+    const userId = req.session.user._id.toString();
+    res.locals.unreadNotificationCount = await getUnreadCount(userId);
+    res.locals.unreadMessageCount = await getUnreadConversationCount(userId);
+  } catch (e) {
+    // the counts are not essential; never block a page because of them
+    console.log(`Could not load nav counts: ${e}`);
+  }
   next();
 };
