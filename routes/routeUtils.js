@@ -24,8 +24,14 @@ export const sessionUserId = (req) => {
   return req.session.user._id.toString();
 };
 
-export const isAdminSession = (req) =>
-  Boolean(req.session && req.session.user && req.session.user.accountRole === 'admin');
+// Sign in stores the role as req.session.user.role (see data/users.js)
+export const isAdminSession = (req) => {
+  if (!req.session || !req.session.user) {
+    return false;
+  }
+  const role = req.session.user.role || req.session.user.accountRole;
+  return role === 'admin';
+};
 
 // Runs a form value through xss. Non-strings are returned as they are.
 export const clean = (value) => (typeof value === 'string' ? xss(value) : value);

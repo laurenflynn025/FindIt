@@ -1,6 +1,6 @@
 // Seeds the FindIt database with sample data. Run with: npm run seed
 // Fixed ObjectIds are used so the same data (and links) come back every run.
-// All sample users have the password: Password123!
+// Sign in with any sample email below and the password: Password123!
 import {ObjectId} from 'mongodb';
 import bcrypt from 'bcrypt';
 import {dbConnection, closeConnection} from '../config/mongoConnection.js';
@@ -31,13 +31,13 @@ const USER_IDS = {
 };
 
 const buildUsers = async () => {
-  const password = await bcrypt.hash('Password123!', 10);
-  const base = {password, city: 'Hoboken', state: 'NJ', createdAt: at('2026-11-01T12:00:00Z')};
+  const hashedPassword = await bcrypt.hash('Password123!', 10);
+  const base = {hashedPassword, city: 'Hoboken', state: 'NJ', createdAt: at('2026-11-01T12:00:00Z')};
   return [
-    {_id: USER_IDS.alex, firstName: 'Alex', lastName: 'Kim', username: 'alexkim', email: 'alex.kim@example.com', accountRole: 'user', ...base},
-    {_id: USER_IDS.priya, firstName: 'Priya', lastName: 'Patel', username: 'priyapatel', email: 'priya.patel@example.com', accountRole: 'user', ...base},
-    {_id: USER_IDS.marcus, firstName: 'Marcus', lastName: 'Lee', username: 'marcuslee', email: 'marcus.lee@example.com', accountRole: 'user', ...base},
-    {_id: USER_IDS.admin, firstName: 'Admin', lastName: 'User', username: 'adminuser', email: 'admin@example.com', accountRole: 'admin', ...base}
+    {_id: USER_IDS.alex, firstName: 'Alex', lastName: 'Kim', username: 'alexkim', email: 'alex.kim@example.com', role: 'user', ...base},
+    {_id: USER_IDS.priya, firstName: 'Priya', lastName: 'Patel', username: 'priyapatel', email: 'priya.patel@example.com', role: 'user', ...base},
+    {_id: USER_IDS.marcus, firstName: 'Marcus', lastName: 'Lee', username: 'marcuslee', email: 'marcus.lee@example.com', role: 'user', ...base},
+    {_id: USER_IDS.admin, firstName: 'Admin', lastName: 'User', username: 'adminuser', email: 'admin@example.com', role: 'admin', ...base}
   ];
 };
 
@@ -341,7 +341,7 @@ const main = async () => {
   console.log(
     `Seeded ${reportDocs.length} reports, 4 claims, 3 conversations and ${matchCount} matches.`
   );
-  console.log('Sample logins (password Password123!): alexkim, priyapatel, marcuslee, adminuser');
+  console.log('Sample sign-ins (password Password123!): alex.kim@example.com, priya.patel@example.com, marcus.lee@example.com, admin@example.com');
 };
 
 try {
