@@ -6,7 +6,7 @@ export const requestLogger = (req, res, next) => {
 
   let authStatus = 'Non-Authenticated';
   if(req.session.user){
-    if(req.session.user.accountRole === 'admin'){
+    if(req.session.user.role === 'admin'){
       authStatus = 'Authenticated Admin';
     } 
     else{
@@ -33,7 +33,7 @@ export const requireAuthentication = (req, res, next) => {
 };
 
 export const requireAdmin = (req, res, next) => {
-  if (req.session.user.accountRole !== 'admin') {
+  if (req.session.user.role !== 'admin') {
     return res.status(403).render('error', {
       title: 'Forbidden',
       error: 'You do not have permission to view this page because you are not an admin.',
