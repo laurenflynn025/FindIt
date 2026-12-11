@@ -106,4 +106,23 @@
       }
     });
   }
+
+  const profileForm = document.getElementById('profile-form');
+  if (profileForm) {
+    profileForm.addEventListener('submit', (event) => {
+      const errors = [];
+      run(() => nameCheck(value('firstName'), 'first name'), errors);
+      run(() => nameCheck(value('lastName'), 'last name'), errors);
+      run(() => usernameCheck(value('username')), errors);
+      run(() => emailCheck(value('email')), errors);
+      run(() => cityCheck(value('city')), errors);
+      run(() => stateCheck(value('state')), errors);
+
+      if (errors.length > 0) {
+        event.preventDefault();
+        showErrors(errors);
+      }
+    });
+  }
+
 })();

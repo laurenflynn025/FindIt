@@ -305,3 +305,34 @@ fieldset {
 .message-text {
   white-space: pre-wrap;
 }
+
+
+/* Profile page */
+.profile-section {
+  margin-bottom: 1.5rem;
+}
+
+.profile-list {
+  list-style: none;
+  padding: 0;
+}
+
+.profile-list li {
+  padding: 0.5rem 0;
+  border-bottom: 1px solid #ddd;
+}
+
+.profile-status {
+  font-weight: 600;
+  margin-left: 0.5rem;
+}
+
+.profile-date {
+  color: #59636e;
+  font-size: 0.9rem;
+  margin-left: 0.5rem;
+}
+
+.success {
+  color: #05603a;
+}

@@ -1,5 +1,93 @@
 <h1>Hi, {{user.firstName}}</h1>
-<p>Username: {{user.username}}</p>
-<p>Email: {{user.email}}</p>
-<p>Location: {{user.city}}, {{user.state}}</p>
-<p><a href="/signout">Sign out</a></p>
+
+{{#if updated}}
+  <p class="success" role="status">Your profile was updated.</p>
+{{/if}}
+
+<section class="profile-section" aria-labelledby="details-heading">
+  <h2 id="details-heading">Your details</h2>
+
+  <ul id="error-list" class="errors" {{#unless hasErrors}}hidden{{/unless}}>
+    {{#each errors}}
+      <li>{{this}}</li>
+    {{/each}}
+  </ul>
+
+  <form id="profile-form" action="/profile" method="POST" novalidate>
+    <label for="firstName">First name</label>
+    <input type="text" id="firstName" name="firstName" value="{{formData.firstName}}" required>
+
+    <label for="lastName">Last name</label>
+    <input type="text" id="lastName" name="lastName" value="{{formData.lastName}}" required>
+
+    <label for="username">Username</label>
+    <input type="text" id="username" name="username" value="{{formData.username}}" required>
+
+    <label for="email">Email</label>
+    <input type="email" id="email" name="email" value="{{formData.email}}" required>
+
+    <label for="city">City</label>
+    <input type="text" id="city" name="city" value="{{formData.city}}" required>
+
+    <label for="state">State (two letters, e.g. NJ)</label>
+    <input type="text" id="state" name="state" maxlength="2" value="{{formData.state}}" required>
+
+    <button type="submit">Save changes</button>
+  </form>
+
+  <p>Account type: {{user.role}}</p>
+</section>
+
+<section class="profile-section" aria-labelledby="lost-heading">
+  <h2 id="lost-heading">Your lost reports</h2>
+  {{#if lostReports.length}}
+    <ul class="profile-list">
+      {{#each lostReports}}
+        <li>
+          <a href="/reports/{{_id}}">{{title}}</a>
+          <span class="profile-status">{{status}}</span>
+          <span class="profile-date">{{dateString}}</span>
+        </li>
+      {{/each}}
+    </ul>
+  {{else}}
+    <p>You haven't reported any lost items. <a href="/reports/new">Report one</a></p>
+  {{/if}}
+</section>
+
+<section class="profile-section" aria-labelledby="found-heading">
+  <h2 id="found-heading">Your found reports</h2>
+  {{#if foundReports.length}}
+    <ul class="profile-list">
+      {{#each foundReports}}
+        <li>
+          <a href="/reports/{{_id}}">{{title}}</a>
+          <span class="profile-status">{{status}}</span>
+          <span class="profile-date">{{dateString}}</span>
+        </li>
+      {{/each}}
+    </ul>
+  {{else}}
+    <p>You haven't reported any found items.</p>
+  {{/if}}
+</section>
+
+<section class="profile-section" aria-labelledby="claims-heading">
+  <h2 id="claims-heading">Your claims</h2>
+  {{#if claims.length}}
+    <ul class="profile-list">
+      {{#each claims}}
+        <li>
+          {{#if foundReport}}
+            <a href="/reports/{{foundReport._id}}">{{foundReport.title}}</a>
+          {{else}}
+            Report no longer available
+          {{/if}}
+          <span class="profile-status">{{status}}</span>
+        </li>
+      {{/each}}
+    </ul>
+  {{else}}
+    <p>You haven't claimed any items.</p>
+  {{/if}}
+</section>

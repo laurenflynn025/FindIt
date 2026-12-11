@@ -113,3 +113,36 @@ export const getUserById = async (id) => {
   user._id = user._id.toString();
   return user;
 };
+
+export const updateUser = async (id, firstName, lastName, username, email, city, state) => {
+  id = idCheck(id, 'user id');
+  firstName = nameCheck(firstName, 'first name');
+  lastName = nameCheck(lastName, 'last name');
+  username = usernameCheck(username);
+  email = emailCheck(email);
+  city = cityCheck(city);
+  state = stateCheck(state);
+
+  const userCollection = await users();
+  const userId = new ObjectId(id);
+
+  const emailTaken = await userCollection.findOne({email: email, _id: {$ne: userId}});
+  if(emailTaken){
+    throw `there is already and account with this email`;
+  }
+
+  const usernameTaken = await userCollection.findOne({username: username, _id: {$ne: userId}});
+  if(usernameTaken){
+    throw `that username is already taken`;
+  }
+
+  const updateInfo = await userCollection.updateOne(
+    {_id: userId},
+    {$set: {firstName, lastName, username, email, city, state}}
+  );
+  if(updateInfo.matchedCount === 0){
+    throw `user not found`;
+  }
+
+  return await getUserById(id);
+};
