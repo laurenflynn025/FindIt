@@ -1,7 +1,9 @@
 import { Router } from 'express';
 const router = Router();
 import xss from 'xss';
-import { createUser, authenticateUser, getUserById } from '../data/users.js';
+import { createUser, authenticateUser, getUserById, updateUser } from '../data/users.js';
+import {getReportsByUser} from '../data/reports.js';
+import { getClaimsByClaimant} from '../data/claims.js';
 import {
   nameCheck,
   usernameCheck,
@@ -197,16 +199,127 @@ router.route('/signout').get(requireAuthentication, async (req, res) => {
 });
 
 // GET /profile 
-router.route('/profile').get(requireAuthentication, async (req, res) => {
-  try{
-    const user = await getUserById(req.session.user._id);
-    res.render('profile', {title: 'Profile', user: user});
-  } catch (e){
-    res.status(500).render('error', {
-        title: 'Server Error', 
+const renderProfile = async (req, res, status, extra = {}) => {
+  const userId = req.session.user._id;
+  const user = await getUserById(userId);
+  const userReports = await getReportsByUser(userId);
+  const userClaims = await getClaimsByClaimant(userId);
+
+    const formData = extra.formData || {
+    firstName: user.firstName,
+    lastName: user.lastName,
+    username: user.username,
+    email: user.email,
+    city: user.city,
+    state: user.state
+  };
+
+  return res.status(status).render('profile', {
+    title: 'Your profile',
+    user: user,
+    lostReports: userReports.filter((r) => r.type === 'lost'),
+    foundReports: userReports.filter((r) => r.type === 'found'),
+    claims: userClaims,
+    ...extra,
+    formData: formData
+  });
+};
+
+// GET and POST /profile
+router
+  .route('/profile')
+  .get(requireAuthentication, async (req, res) => {
+    try {
+      await renderProfile(req, res, 200, {updated: req.query.updated === '1'});
+    } catch (e) {
+      res.status(500).render('error', {
+        title: 'Server Error',
         error: 'Internal Server Error'
-    })
-  }
-});
+      });
+    }
+  })
+  .post(requireAuthentication, async (req, res) => {
+    const body = req.body || {};
+    const formData = {
+      firstName: xss(body.firstName || ''),
+      lastName: xss(body.lastName || ''),
+      username: xss(body.username || ''),
+      email: xss(body.email || ''),
+      city: xss(body.city || ''),
+      state: xss(body.state || '')
+    };
+
+    const errors = [];
+    try {
+      formData.firstName = nameCheck(formData.firstName, 'first name');
+    } catch (e) {
+      errors.push(e);
+    }
+    try {
+      formData.lastName = nameCheck(formData.lastName, 'last name');
+    } catch (e) {
+      errors.push(e);
+    }
+    try {
+      formData.username = usernameCheck(formData.username);
+    } catch (e) {
+      errors.push(e);
+    }
+    try {
+      formData.email = emailCheck(formData.email);
+    } catch (e) {
+      errors.push(e);
+    }
+    try {
+      formData.city = cityCheck(formData.city);
+    } catch (e) {
+      errors.push(e);
+    }
+    try {
+      formData.state = stateCheck(formData.state);
+    } catch (e) {
+      errors.push(e);
+    }
+
+    try {
+      if (errors.length > 0) {
+        return await renderProfile(req, res, 400, {hasErrors: true, errors: errors, formData: formData});
+      }
+
+      const updated = await updateUser(
+        req.session.user._id,
+        formData.firstName,
+        formData.lastName,
+        formData.username,
+        formData.email,
+        formData.city,
+        formData.state
+      );
+
+      req.session.user = {
+        ...req.session.user,
+        firstName: updated.firstName,
+        lastName: updated.lastName,
+        username: updated.username,
+        email: updated.email,
+        city: updated.city,
+        state: updated.state
+      };
+
+      return res.redirect('/profile?updated=1');
+    } catch (e) {
+      if (typeof e === 'string') {
+        try {
+          return await renderProfile(req, res, 400, {hasErrors: true, errors: [e], formData: formData});
+        } catch (err) {
+          // falls through to the 500 page below
+        }
+      }
+      return res.status(500).render('error', {
+        title: 'Server Error',
+        error: 'Internal Server Error'
+      });
+    }
+  });
 
 export default router;
