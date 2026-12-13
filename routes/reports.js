@@ -141,6 +141,7 @@ router.get('/:id', async (req, res) => {
       isLoggedIn: Boolean(viewerId),
       isOwner,
       canEdit: isOwner && isOpen,
+      canClose: isOwner && isOpen,
       canDelete: isOwner || isAdminSession(req)
     };
 
@@ -271,6 +272,23 @@ router.post('/:id/edit', requireAuthentication, async (req, res) => {
         .status(400)
         .render('reports/edit', reportFormView(values, {title: editTitle, errors: [e]}));
     }
+    return renderError(res, e);
+  }
+});
+
+// ---------------------------------------------------------------------------
+// Close: the creator closes a report before it is returned.
+// updateStatus cancels open claims and removes the report's matches.
+// ---------------------------------------------------------------------------
+router.post('/:id/close', requireAuthentication, async (req, res) => {
+  try {
+    const report = await getOwnedReport(req);
+    if (['Returned', 'Closed'].includes(report.status)) {
+      throw `This report is already ${report.status.toLowerCase()}`;
+    }
+    await reportsData.updateStatus(report._id, 'Closed');
+    return res.redirect(`/reports/${report._id}`);
+  } catch (e) {
     return renderError(res, e);
   }
 });
