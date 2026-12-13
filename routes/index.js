@@ -3,6 +3,7 @@ import reportRoutes from './reports.js';
 import claimRoutes from './claims.js';
 import conversationRoutes from './conversations.js';
 import notificationRoutes from './notifications.js';
+import searchRoutes from './search.js';
 
 const constructorMethod = (app) => {
   app.use('/', authRoutes);
@@ -10,6 +11,7 @@ const constructorMethod = (app) => {
   app.use('/claims', claimRoutes);
   app.use('/conversations', conversationRoutes);
   app.use('/notifications', notificationRoutes);
+  app.use('/search', searchRoutes)
 
   app.use((req, res) => {
     return res.status(404).render('error', {
