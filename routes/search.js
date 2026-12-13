@@ -65,8 +65,8 @@ router.get('/', async (req, res) => {
     let results = [];
     if(errors.length === 0){
         try{
-            const filters = reportFiltersCheck(form);
-            results = await getAllReports(filters);
+            reportFiltersCheck(form);
+            results = await getAllReports(form);
         } catch (e){
             if (typeof e === 'string'){
                 errors.push(e);
