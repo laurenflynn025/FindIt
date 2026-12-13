@@ -1,0 +1,101 @@
+<h1>Search reports</h1>
+<p>Search lost and found reports. Prefer a map? <a href="/reports/map">Search on the map</a>.</p>
+
+<div id="search-errors" class="form-errors" role="alert" {{#unless hasErrors}}hidden{{/unless}}>
+  {{#if hasErrors}}
+    <ul>
+      {{#each errors}}
+        <li>{{this}}</li>
+      {{/each}}
+    </ul>
+  {{/if}}
+</div>
+
+<form id="search-form" class="filters" action="/search" method="get" novalidate>
+  <div class="form-group">
+    <label for="search-keyword">Keyword</label>
+    <input type="text" id="search-keyword" name="keyword" maxlength="100" value="{{form.keyword}}">
+  </div>
+
+  <div class="form-group">
+    <label for="search-category">Category</label>
+    <select id="search-category" name="category">
+      <option value="">All categories</option>
+      {{#each form.categoryOptions}}
+        <option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>
+      {{/each}}
+    </select>
+  </div>
+
+  <div class="form-group">
+    <label for="search-type">Lost or found</label>
+    <select id="search-type" name="type">
+      {{#each form.typeOptions}}
+        <option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>
+      {{/each}}
+    </select>
+  </div>
+
+  <div class="form-group">
+    <label for="search-date-from">From date</label>
+    <input type="date" id="search-date-from" name="dateFrom" max="{{maxDate}}" value="{{form.dateFrom}}">
+  </div>
+
+  <div class="form-group">
+    <label for="search-date-to">To date</label>
+    <input type="date" id="search-date-to" name="dateTo" max="{{maxDate}}" value="{{form.dateTo}}">
+  </div>
+
+  <div class="form-group">
+    <label for="search-distance">Within</label>
+    <select id="search-distance" name="distance" aria-describedby="location-status">
+      {{#each form.distanceOptions}}
+        <option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>
+      {{/each}}
+    </select>
+    <button type="button" id="use-location" class="button-secondary">Use my current location</button>
+    <p id="location-status" class="help" role="status">
+      {{#if form.latitude}}Using your location from the last search.{{else}}Your location is only needed for the distance filter.{{/if}}
+    </p>
+  </div>
+
+  <input type="hidden" id="search-latitude" name="latitude" value="{{form.latitude}}">
+  <input type="hidden" id="search-longitude" name="longitude" value="{{form.longitude}}">
+
+  <div class="form-group">
+    <label>
+      <input type="checkbox" id="search-include-closed" name="includeClosed" value="true" {{#if includeClosed}}checked{{/if}}>
+      Include returned and closed reports
+    </label>
+  </div>
+
+  <div class="button-row">
+    <button type="submit">Search</button>
+    <a href="/search" class="button-secondary">Clear</a>
+  </div>
+</form>
+
+<h2>Results</h2>
+<p id="search-count" role="status">{{countLabel}}</p>
+
+{{#if results.length}}
+  <ul class="search-results">
+    {{#each results}}
+      <li class="search-result">
+        <h3><a href="/reports/{{_id}}">{{title}}</a></h3>
+        <p class="search-result-meta">
+          <span class="search-type search-type-{{type}}">{{type}}</span>
+          · {{category}} · {{status}} · {{dateString}}
+          {{#if distanceMiles}} · {{distanceMiles}} miles away{{/if}}
+        </p>
+        {{#if locationDescription}}
+          <p>{{locationDescription}}</p>
+        {{/if}}
+      </li>
+    {{/each}}
+  </ul>
+{{else}}
+  <p>No reports match your search. Try removing a filter.</p>
+{{/if}}
+
+<script src="/public/js/search.js"></script>
