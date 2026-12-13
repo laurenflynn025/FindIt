@@ -58,6 +58,7 @@
   <div id="location-picker" class="map map-picker" data-latitude="{{report.latitude}}" data-longitude="{{report.longitude}}"></div>
   <input type="hidden" id="latitude" name="latitude" value="{{report.latitude}}" />
   <input type="hidden" id="longitude" name="longitude" value="{{report.longitude}}" />
+  <p><button type="button" id="use-my-location" class="button-secondary" hidden>Use my current location</button></p>
   <div class="form-group">
     <label for="locationDescription">Location details (optional)</label>
     <input type="text" id="locationDescription" name="locationDescription" maxlength="100" value="{{report.locationDescription}}" placeholder="For example: 2nd floor of the library" />
