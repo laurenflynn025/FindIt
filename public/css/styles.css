@@ -374,3 +374,29 @@ fieldset {
 .search-type-found {
   color: #05603a;
 }
+
+/* Match list */
+.match-list {
+  list-style: none;
+  padding: 0;
+}
+
+.match-item {
+  border-top: 1px solid #ddd;
+  padding: 0.5rem 0;
+}
+
+.match-title {
+  margin-bottom: 0.2rem;
+}
+
+.match-score {
+  display: inline-block;
+  min-width: 6.5rem;
+  font-weight: bold;
+}
+
+.match-facts {
+  margin: 0.2rem 0;
+  color: #555;
+}
