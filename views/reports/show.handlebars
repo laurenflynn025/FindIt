@@ -182,11 +182,18 @@
   </section>
 {{/unless}}
 
+{{#unless isOwner}}
+  {{#if isLoggedIn}}
+    {{> flagForm targetType="report" targetId=report._id}}
+  {{/if}}
+{{/unless}}
+
 {{#if canDelete}}
   <form action="/reports/{{report._id}}/delete" method="post" class="confirm-action delete-report" data-confirm="Delete this report? Its matches and claims will be removed. This cannot be undone.">
     <button type="submit" class="button-danger">Delete report</button>
   </form>
 {{/if}}
+
 
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
