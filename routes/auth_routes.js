@@ -22,7 +22,7 @@ import {
 // GET /
 router.route('/').get(async (req, res) => {
     res.render('home', {
-        title: 'FindIt',
+        title: 'Home',
         user: req.session.user
     });
 });

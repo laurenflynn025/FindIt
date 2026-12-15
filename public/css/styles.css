@@ -416,3 +416,438 @@ fieldset {
   margin: 0.2rem 0;
   color: #555;
 }
+
+/*theming to make look more like a real website
+this block purposefully comes last so it sets the colors, fonts, and spacing for every page*/
+
+
+:root {
+  --ink: #2b2340;          /* main text */
+  --ink-soft: #5d5570;     /* secondary text */
+  --page: #fffcf5;         /* page background */
+  --card: #ffffff;
+  --line: #eadfca;         /* borders */
+  --marigold: #f6b83c;     /* header and highlights */
+  --marigold-deep: #c98a0c;
+  --teal: #0f6e74;         /* links and main buttons */
+  --teal-dark: #0a5257;
+  --lost: #c7372f;
+  --found: #2f8f5b;
+  --radius: 10px;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* ---- Base text ---- */
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+  font-family: "Atkinson Hyperlegible", system-ui, sans-serif;
+  font-size: 1.0625rem;
+  line-height: 1.6;
+}
+
+h1,
+h2,
+h3 {
+  font-family: "Fredoka", "Atkinson Hyperlegible", sans-serif;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--ink);
+}
+
+h1 {
+  font-size: clamp(1.9rem, 4vw, 2.6rem);
+  margin: 0 0 1rem;
+}
+
+h2 {
+  font-size: 1.45rem;
+  margin: 2rem 0 0.75rem;
+}
+
+h3 {
+  font-size: 1.15rem;
+  margin: 0 0 0.35rem;
+}
+
+a {
+  color: var(--teal);
+  text-underline-offset: 3px;
+}
+
+a:hover {
+  color: var(--teal-dark);
+  text-decoration-thickness: 2px;
+}
+
+:focus-visible {
+  outline: 3px solid var(--marigold-deep);
+  outline-offset: 2px;
+}
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+}
+
+.skip-link:focus {
+  left: 1rem;
+  top: 1rem;
+  z-index: 1000;
+  background: var(--card);
+  padding: 0.5rem 1rem;
+  border-radius: var(--radius);
+}
+
+/* ---- Header and the luggage-tag logo ---- */
+.site-header {
+  background: var(--marigold);
+  border-bottom: 3px solid var(--ink);
+}
+
+.site-header-inner {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 0.9rem 1.25rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 2rem;
+}
+
+.brand {
+  position: relative;
+  display: inline-block;
+  padding: 0.15rem 1rem 0.2rem 1.9rem;
+  background: var(--card);
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  border-radius: 0.45rem;
+  box-shadow: 3px 3px 0 var(--ink);
+  font-family: "Fredoka", sans-serif;
+  font-size: 1.6rem;
+  font-weight: 600;
+  text-decoration: none;
+  transform: rotate(-3deg);
+}
+
+/* the tag's punched hole */
+.brand::before {
+  content: "";
+  position: absolute;
+  left: 0.6rem;
+  top: 50%;
+  width: 0.55rem;
+  height: 0.55rem;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: var(--marigold);
+  transform: translateY(-50%);
+}
+
+.brand:hover {
+  color: var(--ink);
+}
+
+.site-header .nav-links {
+  margin: 0;
+  gap: 0.35rem 1.25rem;
+}
+
+.site-header .nav-links a {
+  color: var(--ink);
+  font-weight: 700;
+  text-decoration: none;
+  padding: 0.2rem 0;
+  border-bottom: 3px solid transparent;
+}
+
+.site-header .nav-links a:hover {
+  border-bottom-color: var(--ink);
+}
+
+.nav-count {
+  background: var(--lost);
+  font-weight: 700;
+}
+
+/* ---- Page area and footer ---- */
+main {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 2rem 1.25rem 4rem;
+}
+
+.site-footer {
+  border-top: 2px solid var(--line);
+  padding: 1.5rem 1.25rem;
+  text-align: center;
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+}
+
+.site-footer p {
+  margin: 0;
+}
+
+/* ---- Forms ---- */
+main label {
+  display: block;
+  font-weight: 700;
+  margin: 0.9rem 0 0.3rem;
+}
+
+.form-group label {
+  margin-top: 0;
+}
+
+main input[type="text"],
+main input[type="email"],
+main input[type="password"],
+main input[type="date"],
+main input[type="number"],
+main select,
+main textarea,
+.form-group input[type="text"],
+.form-group input[type="date"],
+.form-group select,
+.form-group textarea {
+  width: 100%;
+  max-width: 32rem;
+  box-sizing: border-box;
+  font: inherit;
+  color: var(--ink);
+  background: var(--card);
+  border: 2px solid var(--line);
+  border-radius: 8px;
+  padding: 0.55rem 0.7rem;
+}
+
+main input:focus,
+main select:focus,
+main textarea:focus {
+  border-color: var(--teal);
+}
+
+main input[type="checkbox"],
+main input[type="radio"] {
+  accent-color: var(--teal);
+  width: 1.1rem;
+  height: 1.1rem;
+  margin-right: 0.4rem;
+  vertical-align: -0.15rem;
+}
+
+.help {
+  color: var(--ink-soft);
+}
+
+/* ---- Buttons ---- */
+main button,
+.button {
+  display: inline-block;
+  font: inherit;
+  font-weight: 700;
+  background: var(--teal);
+  color: #fff;
+  border: 2px solid var(--teal);
+  border-radius: 999px;
+  padding: 0.55rem 1.3rem;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+main button:hover,
+.button:hover {
+  background: var(--teal-dark);
+  border-color: var(--teal-dark);
+  color: #fff;
+}
+
+.button-secondary {
+  display: inline-block;
+  background: var(--card);
+  color: var(--teal);
+  border: 2px solid var(--teal);
+  border-radius: 999px;
+  padding: 0.55rem 1.3rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.button-secondary:hover {
+  background: #e6f2f2;
+  color: var(--teal-dark);
+}
+
+.button-danger {
+  background: var(--lost);
+  border: 2px solid var(--lost);
+  border-radius: 999px;
+}
+
+.button-danger:hover {
+  background: #a32a23;
+  border-color: #a32a23;
+}
+
+.link-button {
+  background: none;
+  border: none;
+  border-radius: 0;
+  padding: 0;
+  color: var(--teal);
+  font-weight: 400;
+  text-decoration: underline;
+}
+
+.link-button:hover {
+  background: none;
+  color: var(--teal-dark);
+}
+
+/* ---- Error and success messages ---- */
+.errors,
+.form-errors {
+  background: #fdeceb;
+  border: 2px solid #f0b4af;
+  border-left: 6px solid var(--lost);
+  border-radius: var(--radius);
+  color: #7a1d17;
+  padding: 0.75rem 1rem 0.75rem 2rem;
+}
+
+.success,
+.form-success {
+  background: #e8f5ee;
+  border: 2px solid #b5dfc6;
+  border-left: 6px solid var(--found);
+  border-radius: var(--radius);
+  color: #1d5c3a;
+  padding: 0.75rem 1rem;
+}
+
+/* ---- Boxes and cards ---- */
+.panel,
+.profile-section,
+.filters {
+  background: var(--card);
+  border: 2px solid var(--line);
+  border-radius: 14px;
+  padding: 1.25rem 1.5rem;
+  margin: 1.25rem 0;
+}
+
+.profile-section h2 {
+  margin-top: 0;
+}
+
+.search-result,
+.match-item,
+.conversation-item,
+.notification,
+.profile-list li {
+  background: var(--card);
+  border: 2px solid var(--line);
+  border-radius: var(--radius);
+  padding: 0.9rem 1.1rem;
+  margin-bottom: 0.75rem;
+}
+
+.conversation-item.unread,
+.notification.unread {
+  background: #fff7e3;
+  border-color: var(--marigold);
+}
+
+.message {
+  background: #f3eee3;
+  border-radius: 14px;
+}
+
+.message.mine {
+  background: #e0f0f0;
+}
+
+/* ---- Badges ---- */
+.badge {
+  border-radius: 999px;
+  padding: 0.15rem 0.65rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.badge-new {
+  background: var(--marigold);
+  color: var(--ink);
+}
+
+/* ---- Maps ---- */
+.map {
+  border: 2px solid var(--line);
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+/* ---- Home page ---- */
+.home-hero {
+  max-width: 42rem;
+  padding: 2rem 0 0.5rem;
+}
+
+.home-hero h1 {
+  font-size: clamp(2.2rem, 6vw, 3.4rem);
+}
+
+.home-hero p {
+  font-size: 1.2rem;
+  color: var(--ink-soft);
+}
+
+.home-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+}
+
+.home-steps {
+  list-style: none;
+  counter-reset: step;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 1rem;
+}
+
+.home-steps li {
+  counter-increment: step;
+  background: var(--card);
+  border: 2px solid var(--line);
+  border-radius: 14px;
+  padding: 1.1rem 1.25rem;
+}
+
+.home-steps li::before {
+  content: counter(step);
+  display: inline-grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  margin-bottom: 0.5rem;
+  border-radius: 50%;
+  background: var(--marigold);
+  color: var(--ink);
+  font-family: "Fredoka", sans-serif;
+  font-weight: 600;
+}
+
+.home-steps p {
+  margin: 0;
+  color: var(--ink-soft);
+}
