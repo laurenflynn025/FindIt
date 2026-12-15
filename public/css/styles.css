@@ -922,3 +922,30 @@ main button:hover,
   padding: 0.3rem 0.9rem;
   font-size: 0.9rem;
 }
+
+/* ---- Flagging ---- */
+.flag-box {
+  margin: 1.5rem 0;
+}
+
+.flag-box summary {
+  cursor: pointer;
+  color: var(--ink-soft);
+  font-weight: 700;
+}
+
+.flag-box[open] summary {
+  margin-bottom: 0.5rem;
+}
+
+.flag-form {
+  background: var(--card);
+  border: 2px solid var(--line);
+  border-radius: var(--radius);
+  padding: 1rem 1.25rem;
+  max-width: 36rem;
+}
+
+.flag-message {
+  margin-top: 0.75rem;
+}

@@ -1,0 +1,24 @@
+<details class="flag-box">
+    <summary>Report a problem with this {{targetType}}</summary>
+    <form class="flag-form" action="/flags" method="post" novalidate>
+        <input type="hidden" name="targetType" value="{{targetType}}">
+        <input type="hidden" name="targetId" value="{{targetId}}">
+        <input type="hidden" name="returnTo" value="/reports/{{#if reportId}}{{reportId}}/claims{{else}}{{targetId}}{{/if}}">
+
+        <label for="flag-reason-{{targetId}}">Reason</label>
+        <select id="flag-reason-{{targetId}}" name="reason" required>
+            <option value="">Choose a reason</option>
+            <option value="Spam">Spam</option>
+            <option value="Inappropriate">Inappropriate</option>
+            <option value="Suspected false claim">Suspected false claim</option>
+            <option value="Duplicate">Duplicate</option>
+            <option value="Other">Other</option>
+        </select>
+
+        <label for="flag-details-{{targetId}}">Details (optional)</label>
+        <textarea id="flag-details-{{targetId}}" name="details" rows="3" maxlength="500"></textarea>
+
+        <p class="flag-message" role="status" hidden></p>
+        <button type="submit">Send to admins</button>
+    </form>
+</details>

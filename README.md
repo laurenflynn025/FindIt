@@ -64,6 +64,8 @@ You can also register a new account at `/register`.
 - **Claims and ownership verification:** to claim a found item, the user answers the finder's verification question. The finder approves or denies each claim, and only one claim per item can be approved. An item is marked Returned only after the finder marks it as handed over and the owner confirms.
 - **Messaging:** users can message each other about a pair of reports without sharing contact information.
 - **Notifications:** users are notified about new matches, claim updates and new messages, with unread counts in the nav bar.
+- **Admin dashboard:** admins see activity statistics (built with MongoDB aggregation) and can remove inappropriate reports.
+- **Flagging:** users can flag suspicious reports or claims, and admins review the flags on the admin dashboard.
 
 ## Item statuses
 

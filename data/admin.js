@@ -1,11 +1,11 @@
-import {users, reports, claims, conversations} from '../config/mongoCollections.js';
+import {users, reports, claims, conversations, flags} from '../config/mongoCollections.js';   
 
 const toList = (groups) =>
     groups
         .map((g) => ({label: g._id ?? 'Unknown', count: g.count}))
         .sort((a, b) => b.count - a.count);
 
-const formatDate = (date) => {
+export const formatDate = (date) => {
     if(!date) {
         return '';
     }
@@ -20,7 +20,8 @@ export const getAdminStats = async () => {
     const reportCol = await reports();
     const claimCol = await claims();
     const conversationCol = await conversations();
-    
+    const flagCol = await flags();                                                        
+
     const weekAgo = new Date();
     weekAgo.setDate(weekAgo.getDate() - 7);
 
@@ -33,7 +34,8 @@ export const getAdminStats = async () => {
         reportsByStatus,
         reportsByType,
         reportsByCategory,
-        claimsByStatus
+        claimsByStatus,
+        openFlags                                                                         
     ] = await Promise.all([
         userCol.countDocuments({}),
         reportCol.countDocuments({}),
@@ -41,14 +43,15 @@ export const getAdminStats = async () => {
         claimCol.countDocuments({}),
         conversationCol.countDocuments({}),
         reportCol.aggregate([{$group: {_id: '$status', count: {$sum: 1}}}]).toArray(),
-        reportCol.aggregate([{$group: {_id: '$type', count: {$sum: 1}}}]).toArray(), 
+        reportCol.aggregate([{$group: {_id: '$type', count: {$sum: 1}}}]).toArray(),
         reportCol
             .aggregate([
                 {$group: {_id: '$category', count: {$sum: 1}}},
-                {$sort: {count: -1}}, 
+                {$sort: {count: -1}},
                 {$limit: 5}
             ]).toArray(),
-        claimCol.aggregate([{$group: {_id: '$status', count: {$sum: 1}}}]).toArray()
+        claimCol.aggregate([{$group: {_id: '$status', count: {$sum: 1}}}]).toArray(),
+        flagCol.countDocuments({status: 'Open'})                                          
   ]);
 
   const returned = reportsByStatus.find((g) => g._id === 'Returned');
@@ -59,6 +62,7 @@ export const getAdminStats = async () => {
     reportsThisWeek,
     totalClaims,
     totalConversations,
+    openFlags,                                                                            
     returnedCount: returned ? returned.count : 0,
     reportsByStatus: toList(reportsByStatus),
     reportsByType: toList(reportsByType),
@@ -67,8 +71,6 @@ export const getAdminStats = async () => {
   };
 };
 
-// Every report, newest first, with the username of whoever posted it.
-// Uses $lookup to join each report to its user.
 export const getAllReportsForAdmin = async () => {
   const reportCol = await reports();
   const list = await reportCol
