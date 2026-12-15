@@ -36,6 +36,9 @@
 {{#if isOwner}}
   <section class="panel" aria-labelledby="manage-heading">
     <h2 id="manage-heading">Manage this report</h2>
+    {{#if canReviewClaims}}
+      <p><a class="button" href="/reports/{{report._id}}/claims">Review claims</a></p>
+    {{/if}}
     {{#if pendingClaimCount}}
       <p>You have {{pendingClaimCount}} claim(s) waiting for your review.</p>
     {{/if}}

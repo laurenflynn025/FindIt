@@ -153,6 +153,22 @@ fieldset {
   color: #37474f;
 }
 
+.status-pending {
+  background: #fff8e1;
+  color: #6d4c00;
+}
+
+.status-denied,
+.status-cancelled {
+  background: #eceff1;
+  color: #37474f;
+}
+
+.claim-list {
+  list-style: none;
+  padding: 0;
+}
+
 .report-facts dt {
   font-weight: bold;
 }

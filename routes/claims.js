@@ -81,4 +81,18 @@ router.post('/:id/handed-over', requireAuthentication, returnAction(claimsData.m
 router.post('/:id/confirm-return', requireAuthentication, returnAction(claimsData.confirmReturn));
 router.post('/:id/cancel-approval', requireAuthentication, returnAction(claimsData.cancelApproval));
 
+// Claim review page buttons. Redirect back to the review page.
+const decideAction = (action) => async (req, res) => {
+  try {
+    const claimId = idCheck(req.params.id, 'Claim id');
+    const claim = await action(claimId, sessionUserId(req));
+    return res.redirect(`/reports/${claim.foundReportId}/claims`);
+  } catch (e) {
+    return renderError(res, e);
+  }
+};
+
+router.post('/:id/approve', requireAuthentication, decideAction(claimsData.approveClaim));
+router.post('/:id/deny', requireAuthentication, decideAction(claimsData.denyClaim));
+
 export default router;

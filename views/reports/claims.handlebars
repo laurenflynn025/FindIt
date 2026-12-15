@@ -1,0 +1,64 @@
+<h1>Claims on "{{report.title}}"</h1>
+<p class="report-badges">
+  <span class="badge type-found">Found</span>
+  <span class="badge {{report.statusClass}}">{{report.status}}</span>
+</p>
+<p><a href="/reports/{{report._id}}">Back to the report</a></p>
+
+<section class="panel">
+  <p><strong>Your verification question:</strong> {{report.verificationQuestion}}</p>
+  <p class="help">Approve the claim whose answer shows they really own the item. Approving one claim denies the other pending claims. After approving, use messages to arrange the return.</p>
+  {{#if hasApproved}}
+    <p>You already approved a claim. To pick someone else, cancel that approval on the report page first.</p>
+  {{/if}}
+  {{#unless reportOpen}}
+    {{#unless hasApproved}}
+      <p>This report is {{report.status}}, so claims can no longer be approved.</p>
+    {{/unless}}
+  {{/unless}}
+</section>
+
+<h2>Waiting for your review</h2>
+{{#if hasPending}}
+  <ul class="claim-list">
+    {{#each pending}}
+      <li class="panel claim-item">
+        <p><strong>{{claimantUsername}}</strong> <span class="help">sent {{createdAtText}}</span></p>
+        <p class="claim-answer"><strong>Their answer:</strong> {{answer}}</p>
+        {{#if lostReportId}}
+          <p><a href="/reports/{{lostReportId}}">See their lost report</a></p>
+        {{/if}}
+        {{#if canDecide}}
+          <div class="button-row">
+            <form action="/claims/{{_id}}/approve" method="post" class="confirm-action" data-confirm="Approve the claim from {{claimantUsername}}? Other pending claims on this item will be denied.">
+              <button type="submit">Approve</button>
+            </form>
+            <form action="/claims/{{_id}}/deny" method="post" class="confirm-action" data-confirm="Deny the claim from {{claimantUsername}}?">
+              <button type="submit" class="button-danger">Deny</button>
+            </form>
+          </div>
+        {{/if}}
+      </li>
+    {{/each}}
+  </ul>
+{{else}}
+  <p>No claims are waiting for review.</p>
+{{/if}}
+
+{{#if hasDecided}}
+  <h2>Earlier claims</h2>
+  <ul class="claim-list">
+    {{#each decided}}
+      <li class="panel claim-item">
+        <p>
+          <strong>{{claimantUsername}}</strong>
+          <span class="badge {{statusClass}}">{{status}}</span>
+          <span class="help">sent {{createdAtText}}{{#if decidedAtText}}, decided {{decidedAtText}}{{/if}}</span>
+        </p>
+        <p class="claim-answer"><strong>Their answer:</strong> {{answer}}</p>
+      </li>
+    {{/each}}
+  </ul>
+{{/if}}
+
+<script src="/public/js/report_show.js"></script>
