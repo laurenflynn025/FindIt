@@ -50,7 +50,7 @@ export const attachNavData = async (req, res, next) => {
   res.locals.isLoggedIn = false;
   res.locals.unreadNotificationCount = 0;
   res.locals.unreadMessageCount = 0;
-  res.local.admin = false;
+  res.locals.isAdmin = false;
   if (!req.session.user || !req.session.user._id) {
     return next();
   }
