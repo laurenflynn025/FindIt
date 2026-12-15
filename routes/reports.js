@@ -231,6 +231,7 @@ router.get('/:id', async (req, res) => {
     if (report.type === 'found' && isOwner) {
       const list = await claimsData.getClaimsForReport(reportId);
       view.pendingClaimCount = list.filter((c) => c.status === 'Pending').length;
+      view.canReviewClaims = true;
     }
     if (report.type === 'found' && viewerId && !isOwner) {
       const myClaim = await claimsData.getUserClaimForReport(reportId, viewerId);
@@ -300,6 +301,57 @@ const getOwnedReport = async (req) => {
   }
   return report;
 };
+
+// ---------------------------------------------------------------------------
+// Claim review: the finder sees every claim on their found report with
+// the claimant's answer, and approves or denies pending ones.
+// The buttons post to /claims/:id/approve and /claims/:id/deny.
+// ---------------------------------------------------------------------------
+
+router.get('/:id/claims', requireAuthentication, async (req, res) => {
+  try {
+    const report = await getOwnedReport(req);
+    if (report.type !== 'found') {
+      throw 'Only found reports have claims to review';
+    }
+    const list = await claimsData.getClaimsForReport(report._id);
+    const hasApproved = list.some((c) => c.status === 'Approved');
+    const reportOpen = ['Found', 'Claim Pending'].includes(report.status);
+
+    const toView = (c) => ({
+      _id: c._id,
+      claimantUsername: c.claimantUsername || 'Unknown user',
+      answer: c.answer,
+      status: c.status,
+      statusClass: statusClass(c.status),
+      createdAtText: formatDateTime(c.createdAt),
+      decidedAtText: c.decidedAt ? formatDateTime(c.decidedAt) : null,
+      lostReportId: c.lostReportId,
+      canDecide: c.status === 'Pending' && !hasApproved && reportOpen
+    });
+    const pending = list.filter((c) => c.status === 'Pending').map(toView);
+    const decided = list.filter((c) => c.status !== 'Pending').map(toView);
+
+    return res.render('reports/claims', {
+      title: `Claims: ${report.title}`,
+      report: {
+        _id: report._id,
+        title: report.title,
+        status: report.status,
+        statusClass: statusClass(report.status),
+        verificationQuestion: report.verificationQuestion
+      },
+      pending,
+      decided,
+      hasPending: pending.length > 0,
+      hasDecided: decided.length > 0,
+      hasApproved,
+      reportOpen
+    });
+  } catch (e) {
+    return renderError(res, e);
+  }
+});
 
 router.get('/:id/edit', requireAuthentication, async (req, res) => {
   try {
