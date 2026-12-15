@@ -1,6 +1,7 @@
 import {Router} from 'express';
 import {requireAuthentication} from '../middleware.js';
 import {reportsData, claimsData, matchesData} from '../data/index.js';
+import {MATCH_WEIGHTS} from '../data/matches.js';
 import {idCheck, REPORT_CATEGORIES, StatusError} from '../helpers.js';
 import {
   sessionUserId,
@@ -130,6 +131,60 @@ router.get('/map/data', async (req, res) => {
 
 const CLAIMABLE_STATUSES = ['Found', 'Claim Pending'];
 
+// "same day" or "3 days apart". daysApart can be -1 when an item was found
+// the day before it was lost (matching allows one day for time zones).
+const daysApartText = (daysApart) => {
+  const days = Math.abs(daysApart);
+  if (days === 0) {
+    return 'same day';
+  }
+  return `${days} day${days === 1 ? '' : 's'} apart`;
+};
+
+// Turns a match's saved breakdown (each part from 0 to 1) into rows for the
+// "Why this matched" list: points earned out of the most each part can add.
+const breakdownRows = (match) => {
+  const b = match.breakdown;
+  if (!b) {
+    return [];
+  }
+  const parts = [
+    {
+      label: 'Category',
+      value: b.category,
+      weight: MATCH_WEIGHTS.category,
+      detail: b.category === 1 ? 'Same category' : 'Different category'
+    },
+    {
+      label: 'Description',
+      value: b.keywords,
+      weight: MATCH_WEIGHTS.keywords,
+      detail: `${Math.round(b.keywords * 100)}% keyword similarity`
+    },
+    {
+      label: 'Distance',
+      value: b.distance,
+      weight: MATCH_WEIGHTS.distance,
+      detail:
+        match.distanceMiles < 0.1
+          ? 'Less than 0.1 miles apart'
+          : `${Math.round(match.distanceMiles * 10) / 10} miles apart`
+    },
+    {
+      label: 'Date',
+      value: b.date,
+      weight: MATCH_WEIGHTS.date,
+      detail: daysApartText(match.daysApart)
+    }
+  ];
+  return parts.map((part) => ({
+    label: part.label,
+    detail: part.detail,
+    points: Math.round(part.value * part.weight * 100),
+    max: Math.round(part.weight * 100)
+  }));
+};
+
 router.get('/matches', requireAuthentication, async (req, res) => {
   try {
     const userId = sessionUserId(req);
@@ -149,10 +204,8 @@ router.get('/matches', requireAuthentication, async (req, res) => {
             match.distanceMiles < 0.1
               ? 'less than 0.1 miles'
               : `${Math.round(match.distanceMiles * 10) / 10} miles`,
-          daysApartText:
-            match.daysApart === 0
-              ? 'same day'
-              : `${match.daysApart} day${match.daysApart === 1 ? '' : 's'} apart`,
+          daysApartText: daysApartText(match.daysApart),
+          breakdown: breakdownRows(match),
           other: {
             _id: other._id,
             title: other.title,

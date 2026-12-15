@@ -429,6 +429,38 @@ main .photo-edit-list label {
   color: #555;
 }
 
+
+.match-breakdown {
+  margin: 0.4rem 0;
+}
+
+.match-breakdown summary {
+  cursor: pointer;
+}
+
+.match-breakdown ul {
+  list-style: none;
+  padding: 0;
+  margin: 0.4rem 0 0;
+}
+
+.match-breakdown li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0.2rem 0;
+}
+
+.breakdown-label {
+  min-width: 6.5rem;
+  font-weight: bold;
+}
+
+.breakdown-points {
+  min-width: 3.5rem;
+}
+
 /*theming to make look more like a real website
 this block purposefully comes last so it sets the colors, fonts, and spacing for every page*/
 
