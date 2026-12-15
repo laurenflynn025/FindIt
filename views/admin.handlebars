@@ -12,6 +12,7 @@
   <li><span class="admin-stat-number">{{stats.returnedCount}}</span> <span class="admin-stat-label">Items returned</span></li>
   <li><span class="admin-stat-number">{{stats.totalClaims}}</span> <span class="admin-stat-label">Claims</span></li>
   <li><span class="admin-stat-number">{{stats.totalConversations}}</span> <span class="admin-stat-label">Conversations</span></li>
+  <li><span class="admin-stat-number">{{stats.openFlags}}</span><span class="admin-stat-label">Flags to review</span></li>
 </ul>
 
 <div class="admin-breakdowns">
@@ -79,6 +80,55 @@
     {{/if}}
   </section>
 </div>
+
+<h2>Flags to review</h2>
+{{#if flags.length}}
+  <div class="admin-table-wrap">
+    <table class="admin-table">
+      <thead>
+        <tr>
+          <th scope="col">Flagged item</th>
+          <th scope="col">Reason</th>
+          <th scope="col">Details</th>
+          <th scope="col">Flagged by</th>
+          <th scope="col">Date</th>
+          <th scope="col">Review</th>
+        </tr>
+      </thead>
+      <tbody>
+        {{#each flags}}
+          <tr>
+            <td>
+              {{#if link}}<a href="{{link}}">{{targetTitle}}</a>{{else}}{{targetTitle}}{{/if}}
+              <br><span class="help">{{targetType}}</span>
+            </td>
+            <td>{{reason}}</td>
+            <td>{{details}}</td>
+            <td>{{flaggedBy}}</td>
+            <td>{{flaggedDate}}</td>
+            <td>
+              <div class="admin-flag-actions">
+                <form action="/admin/flags/{{_id}}/review" method="post">
+                  <label class="visually-hidden" for="note-{{_id}}">Note about this flag</label>
+                  <input type="text" id="note-{{_id}}" name="adminNote" maxlength="500" placeholder="Note (optional)">
+                  <button type="submit" name="decision" value="Resolved">Resolve</button>
+                  <button type="submit" name="decision" value="Dismissed" class="button-secondary">Dismiss</button>
+                </form>
+                {{#if canRemoveReport}}
+                  <form class="admin-remove-form" action="/admin/reports/{{targetId}}/delete" method="post" data-title="{{targetTitle}}">
+                    <button type="submit" class="button-danger">Remove report</button>
+                  </form>
+                {{/if}}
+              </div>
+            </td>
+          </tr>
+        {{/each}}
+      </tbody>
+    </table>
+  </div>
+{{else}}
+  <p>No flags to review.</p>
+{{/if}}
 
 <h2>All reports</h2>
 {{#if reports.length}}

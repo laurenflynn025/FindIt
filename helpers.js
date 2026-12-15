@@ -389,3 +389,43 @@ export const claimAnswerCheck = (answer) =>
   stringCheck(answer, 'Verification answer', 1, 300);
 
 export const messageTextCheck = (text) => stringCheck(text, 'Message', 1, 1000);
+
+//Flagging
+
+export const FLAG_REASONS = ['Spam', 'Inappropriate', 'Suspected false claim', 'Duplicate', 'Other'];
+
+export const flagTargetTypeCheck = (targetType) => {
+  if (typeof targetType !== 'string'){
+    throw  `flag type must be provided`;
+  }
+  const lower = targetType.trim().toLowerCase();
+  if(lower !== 'report' && lower !== 'claim'){
+    throw `you can only flag a report or a claim`;
+  }
+  return lower; 
+};
+
+export const flagReasonCheck = (reason) => {
+  if(typeof reason !== 'string' || reason.trim().length === 0){
+    throw `choose a reason for the flag`;
+  }
+  const trimmed = reason.trim();
+  if(!FLAG_REASONS.includes(trimmed)){
+    throw `reason must be one of: ${FLAG_REASONS.join(', ')}`;
+  }
+  return trimmed;
+};
+
+export const flagDetailsCheck = (details) => {
+  if(details === undefined || details === null){
+    return '';
+  }
+  if(typeof details !== 'string'){
+    throw `details must be text`;
+  }
+  const trimmed = details.trim();
+  if(trimmed.length > 500){
+    throw `details must be 500 character or fewer`;
+  }
+  return trimmed;
+};

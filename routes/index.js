@@ -6,6 +6,7 @@ import notificationRoutes from './notifications.js';
 import searchRoutes from './search.js';
 import adminRoutes from './admin.js';
 import {wantsJson} from './routeUtils.js';
+import flagRoutes from './flags.js';
 
 const constructorMethod = (app) => {
   app.use('/', authRoutes);
@@ -15,6 +16,7 @@ const constructorMethod = (app) => {
   app.use('/notifications', notificationRoutes);
   app.use('/search', searchRoutes)
   app.use('/admin', adminRoutes);
+  app.use('/flags', flagRoutes);
 
   app.use((req, res) => {
     return res.status(404).render('error', {
