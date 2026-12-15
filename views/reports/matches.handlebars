@@ -31,6 +31,21 @@
                 <span class="badge">{{other.category}}</span>
               </p>
               <p class="match-facts">{{distanceText}} away &middot; {{daysApartText}} &middot; {{other.dateString}}</p>
+              {{#if breakdown.length}}
+                <details class="match-breakdown">
+                  <summary>Why this matched</summary>
+                  <ul>
+                    {{#each breakdown}}
+                      <li>
+                        <span class="breakdown-label">{{label}}</span>
+                        <meter min="0" max="{{max}}" value="{{points}}" aria-label="{{label}}: {{points}} out of {{max}} points"></meter>
+                        <span class="breakdown-points">{{points}} / {{max}}</span>
+                        <span class="help">{{detail}}</span>
+                      </li>
+                    {{/each}}
+                  </ul>
+                </details>
+              {{/if}}
               <div class="button-row">
                 <form action="/conversations" method="post" class="start-conversation" novalidate>
                   <input type="hidden" name="reportId" value="{{other._id}}" />
