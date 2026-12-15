@@ -1,6 +1,6 @@
 import {Router} from 'express';
 import {requireAuthentication} from '../middleware.js';
-import {reportsData, claimsData} from '../data/index.js';
+import {reportsData, claimsData, matchesData} from '../data/index.js';
 import {idCheck, REPORT_CATEGORIES, StatusError} from '../helpers.js';
 import {
   sessionUserId,
@@ -112,6 +112,88 @@ router.get('/map/data', async (req, res) => {
     return res.json({count: pins.length, reports: pins});
   } catch (e) {
     return sendJsonError(res, e);
+  }
+});
+
+// ---------------------------------------------------------------------------
+// Match list: ranked matches for each of the signed-in user's open reports,
+// with distance, days apart, and Message / Claim buttons.
+// Defined before /:id so "matches" is not read as a report id.
+// ---------------------------------------------------------------------------
+
+const CLAIMABLE_STATUSES = ['Found', 'Claim Pending'];
+
+router.get('/matches', requireAuthentication, async (req, res) => {
+  try {
+    const userId = sessionUserId(req);
+    const myReports = await reportsData.getAllReports({userId});
+
+    const groups = [];
+    let totalMatches = 0;
+    for (const mine of myReports) {
+      const list = await matchesData.getMatchesForReport(mine._id);
+      const items = [];
+      for (const match of list) {
+        const other = match.otherReport;
+        const item = {
+          _id: match._id,
+          score: match.score,
+          distanceText:
+            match.distanceMiles < 0.1
+              ? 'less than 0.1 miles'
+              : `${Math.round(match.distanceMiles * 10) / 10} miles`,
+          daysApartText:
+            match.daysApart === 0
+              ? 'same day'
+              : `${match.daysApart} day${match.daysApart === 1 ? '' : 's'} apart`,
+          other: {
+            _id: other._id,
+            title: other.title,
+            category: other.category,
+            dateString: other.dateString,
+            status: other.status,
+            statusClass: statusClass(other.status),
+            type: other.type,
+            typeLabel: other.type === 'lost' ? 'Lost' : 'Found'
+          }
+        };
+
+        // Claim button: only when my report is lost and theirs is a found
+        // item that can still be claimed. If I already claimed it, show that.
+        if (mine.type === 'lost' && other.type === 'found') {
+          const myClaim = await claimsData.getUserClaimForReport(other._id, userId);
+          if (myClaim && myClaim.status !== 'Cancelled') {
+            item.myClaimStatus = myClaim.status;
+          } else if (CLAIMABLE_STATUSES.includes(other.status)) {
+            item.canClaim = true;
+          }
+        }
+        items.push(item);
+      }
+      totalMatches += items.length;
+      groups.push({
+        report: {
+          _id: mine._id,
+          title: mine.title,
+          dateString: mine.dateString,
+          status: mine.status,
+          statusClass: statusClass(mine.status),
+          type: mine.type,
+          typeLabel: mine.type === 'lost' ? 'Lost' : 'Found'
+        },
+        matches: items,
+        hasMatches: items.length > 0
+      });
+    }
+
+    return res.render('reports/matches', {
+      title: 'My matches',
+      groups,
+      hasReports: groups.length > 0,
+      totalMatches
+    });
+  } catch (e) {
+    return renderError(res, e);
   }
 });
 

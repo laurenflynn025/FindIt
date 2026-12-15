@@ -1,0 +1,57 @@
+<h1>My matches</h1>
+<p class="help">Possible matches for your open reports, best match first. A match compares category, description keywords, distance and date.</p>
+
+{{#if hasReports}}
+  {{#unless totalMatches}}
+    <p>No matches yet. We check again whenever you or someone else creates or edits a report, and you will get a notification when one appears.</p>
+  {{/unless}}
+
+  {{#each groups}}
+    <section class="panel match-group" aria-labelledby="group-{{report._id}}">
+      <h2 id="group-{{report._id}}">
+        <a href="/reports/{{report._id}}">{{report.title}}</a>
+      </h2>
+      <p class="report-badges">
+        <span class="badge type-{{report.type}}">{{report.typeLabel}}</span>
+        <span class="badge {{report.statusClass}}">{{report.status}}</span>
+        <span class="help">{{report.dateString}}</span>
+      </p>
+
+      {{#if hasMatches}}
+        <ol class="match-list">
+          {{#each matches}}
+            <li class="match-item">
+              <p class="match-title">
+                <span class="match-score">{{score}}% match</span>
+                <a href="/reports/{{other._id}}">{{other.title}}</a>
+              </p>
+              <p class="report-badges">
+                <span class="badge type-{{other.type}}">{{other.typeLabel}}</span>
+                <span class="badge {{other.statusClass}}">{{other.status}}</span>
+                <span class="badge">{{other.category}}</span>
+              </p>
+              <p class="match-facts">{{distanceText}} away &middot; {{daysApartText}} &middot; {{other.dateString}}</p>
+              <div class="button-row">
+                <form action="/conversations" method="post">
+                  <input type="hidden" name="reportId" value="{{other._id}}" />
+                  <input type="hidden" name="myReportId" value="{{../report._id}}" />
+                  <button type="submit" class="button-secondary">Message</button>
+                </form>
+                {{#if canClaim}}
+                  <a class="button" href="/reports/{{other._id}}#claim-heading">Claim</a>
+                {{/if}}
+                {{#if myClaimStatus}}
+                  <span class="help">Your claim: {{myClaimStatus}}</span>
+                {{/if}}
+              </div>
+            </li>
+          {{/each}}
+        </ol>
+      {{else}}
+        <p class="help">No matches for this report yet.</p>
+      {{/if}}
+    </section>
+  {{/each}}
+{{else}}
+  <p>You have no open reports. <a href="/reports/new">Report an item</a> and we will look for matches.</p>
+{{/if}}
