@@ -32,6 +32,34 @@
     });
   }
 
+  // Message and return buttons send report ids in hidden fields
+  var startForms = document.querySelectorAll('form.start-conversation, form.return-action');
+  for (var j = 0; j < startForms.length; j++) {
+    startForms[j].addEventListener('submit', function (event) {
+      var problems = [];
+      try {
+        v.objectId(this.elements.reportId.value, 'Report id');
+      } catch (e) {
+        problems.push(e);
+      }
+      var linked = this.elements.myReportId;
+      if (linked && linked.value) {
+        try {
+          v.objectId(linked.value, 'Your report id');
+        } catch (e) {
+          problems.push(e);
+        }
+      }
+      var box = this.querySelector('.form-errors');
+      if (problems.length > 0) {
+        event.preventDefault();
+        v.showErrors(box, problems);
+      } else {
+        v.showErrors(box, []);
+      }
+    });
+  }
+
   // Claim form, sent with fetch so errors show without reloading the page
   var claimForm = document.getElementById('claim-form');
   if (!claimForm) {

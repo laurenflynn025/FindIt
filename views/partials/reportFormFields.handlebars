@@ -55,7 +55,7 @@
 <fieldset class="location-fields">
   <legend>Location</legend>
   <p id="location-help" class="help">Click the map to mark where the item was lost or found.</p>
-  <div id="location-picker" class="map map-picker" data-latitude="{{report.latitude}}" data-longitude="{{report.longitude}}"></div>
+  <div id="location-picker" class="map map-picker" data-latitude="{{report.latitude}}" data-longitude="{{report.longitude}}" role="region" aria-label="Map for choosing the location" aria-describedby="location-help"></div>
   <input type="hidden" id="latitude" name="latitude" value="{{report.latitude}}" />
   <input type="hidden" id="longitude" name="longitude" value="{{report.longitude}}" />
   <p><button type="button" id="use-my-location" class="button-secondary" hidden>Use my current location</button></p>
@@ -80,3 +80,28 @@
     <p id="verification-help" class="help">People who claim the item must answer this. Ask about something only the owner would know, for example "What is written inside?"</p>
   </div>
 {{/if}}
+
+<fieldset class="photo-fields">
+  <legend>Photos</legend>
+  {{#if isEdit}}
+    {{#if report.photos.length}}
+      <p class="help">Tick a photo to remove it when you save.</p>
+      <ul class="photo-list photo-edit-list">
+        {{#each report.photos}}
+          <li>
+            <img src="{{this}}" alt="Current photo of {{../report.title}}" />
+            <div>
+              <input type="checkbox" id="remove-photo-{{@index}}" name="removePhotos" value="{{this}}" />
+              <label for="remove-photo-{{@index}}">Remove this photo</label>
+            </div>
+          </li>
+        {{/each}}
+      </ul>
+    {{/if}}
+  {{/if}}
+  <div class="form-group">
+    <label for="photos">{{#if isEdit}}Add photos (optional){{else}}Photos (optional){{/if}}</label>
+    <input type="file" id="photos" name="photos" accept="image/jpeg,image/png,image/webp,image/gif" multiple aria-describedby="photos-help" />
+    <p id="photos-help" class="help">Up to 5 photos in total, JPG, PNG, WebP or GIF, 5 MB each.</p>
+  </div>
+</fieldset>

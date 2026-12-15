@@ -5,7 +5,7 @@
 </p>
 <p><a href="/reports/{{report._id}}">Back to the report</a></p>
 
-<section class="panel">
+<div class="panel">
   <p><strong>Your verification question:</strong> {{report.verificationQuestion}}</p>
   <p class="help">Approve the claim whose answer shows they really own the item. Approving one claim denies the other pending claims. After approving, use messages to arrange the return.</p>
   {{#if hasApproved}}
@@ -16,7 +16,7 @@
       <p>This report is {{report.status}}, so claims can no longer be approved.</p>
     {{/unless}}
   {{/unless}}
-</section>
+</div>
 
 <h2>Waiting for your review</h2>
 {{#if hasPending}}

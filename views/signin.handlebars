@@ -1,17 +1,19 @@
 <h1>Sign in</h1>
 
-<ul id="error-list" class="errors" {{#unless hasErrors}}hidden{{/unless}}>
-  {{#each errors}}
-    <li>{{this}}</li>
-  {{/each}}
-</ul>
+<div role="alert">
+  <ul id="error-list" class="errors" {{#unless hasErrors}}hidden{{/unless}}>
+    {{#each errors}}
+      <li>{{this}}</li>
+    {{/each}}
+  </ul>
+</div>
 
 <form id="signin-form" action="/signin" method="POST" novalidate>
   <label for="email">Email</label>
-  <input type="email" id="email" name="email" value="{{email}}" required>
+  <input type="email" id="email" name="email" autocomplete="email" value="{{email}}" required>
 
   <label for="password">Password</label>
-  <input type="password" id="password" name="password" required>
+  <input type="password" id="password" name="password" autocomplete="current-password" required>
 
   <button type="submit">Sign in</button>
 </form>

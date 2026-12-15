@@ -30,7 +30,7 @@
 
   <h2>Where</h2>
   <p class="help">The marker shows where the item was {{#if report.isLost}}lost{{else}}found{{/if}}.</p>
-  <div id="report-location-map" class="map map-small" data-latitude="{{report.latitude}}" data-longitude="{{report.longitude}}" data-type="{{report.type}}"></div>
+  <div id="report-location-map" class="map map-small" data-latitude="{{report.latitude}}" data-longitude="{{report.longitude}}" data-type="{{report.type}}" role="region" aria-label="Map showing where the item was {{#if report.isLost}}lost{{else}}found{{/if}}"></div>
 </article>
 
 {{#if isOwner}}
@@ -79,20 +79,23 @@
 
       <div class="button-row">
         {{#if returnFlow.canMarkHandedOver}}
-          <form action="/claims/{{returnFlow._id}}/handed-over" method="post">
+          <form action="/claims/{{returnFlow._id}}/handed-over" method="post" class="return-action">
             <input type="hidden" name="reportId" value="{{report._id}}" />
+            <div class="form-errors" role="alert" hidden></div>
             <button type="submit">Mark as handed over</button>
           </form>
         {{/if}}
         {{#if returnFlow.canConfirm}}
-          <form action="/claims/{{returnFlow._id}}/confirm-return" method="post">
+          <form action="/claims/{{returnFlow._id}}/confirm-return" method="post" class="return-action">
             <input type="hidden" name="reportId" value="{{report._id}}" />
+            <div class="form-errors" role="alert" hidden></div>
             <button type="submit">I got my item back</button>
           </form>
         {{/if}}
         {{#if returnFlow.canCancel}}
-          <form action="/claims/{{returnFlow._id}}/cancel-approval" method="post" class="confirm-action" data-confirm="Cancel this approval? The item will go back to Found.">
+          <form action="/claims/{{returnFlow._id}}/cancel-approval" method="post" class="confirm-action return-action" data-confirm="Cancel this approval? The item will go back to Found.">
             <input type="hidden" name="reportId" value="{{report._id}}" />
+            <div class="form-errors" role="alert" hidden></div>
             <button type="submit" class="button-secondary">Return fell through: cancel approval</button>
           </form>
         {{/if}}
@@ -160,7 +163,7 @@
   <section class="panel" aria-labelledby="message-heading">
     <h2 id="message-heading">Message the {{#if report.isLost}}owner{{else}}finder{{/if}}</h2>
     {{#if isLoggedIn}}
-      <form action="/conversations" method="post">
+      <form action="/conversations" method="post" class="start-conversation" novalidate>
         <input type="hidden" name="reportId" value="{{report._id}}" />
         {{#if myOppositeReports}}
           <div class="form-group">
@@ -173,6 +176,7 @@
             </select>
           </div>
         {{/if}}
+        <div class="form-errors" role="alert" hidden></div>
         <button type="submit" class="button-secondary">Send a message</button>
       </form>
       <p class="help">Messages stay inside FindIt, so you do not have to share your contact details.</p>

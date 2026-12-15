@@ -8,12 +8,12 @@ import {
   users,
   reports,
   claims,
+  matches,
   conversations,
   notifications
 } from '../config/mongoCollections.js';
 import {ensureIndexes} from '../data/index.js';
-import {runMatchingForReport} from '../data/matches.js';
-import {OPEN_STATUSES} from '../helpers.js';
+import {calculateMatchScore} from '../data/matches.js';
 
 const id = (hex) => new ObjectId(hex);
 const day = (yyyyMmDd) => new Date(`${yyyyMmDd}T00:00:00.000Z`);
@@ -54,7 +54,9 @@ const REPORT_IDS = {
   foundJacket: id('651000000000000000000007'),
   lostJacket: id('651000000000000000000008'),
   lostUmbrella: id('651000000000000000000009'),
-  foundWallet: id('651000000000000000000010')
+  foundWallet: id('651000000000000000000010'),
+  foundBottle: id('651000000000000000000011'),
+  lostWallet: id('651000000000000000000012')
 };
 
 const report = (fields) => ({
@@ -158,8 +160,81 @@ const buildReports = () => [
     location: point(40.74119, -74.02963), locationDescription: 'Washington St and 5th St',
     verificationQuestion: 'What cards are inside?',
     status: 'Found'
+  }),
+  // Water bottle: found, matches Priya's lost bottle and can still be claimed
+  report({
+    _id: REPORT_IDS.foundBottle, userId: USER_IDS.marcus, type: 'found',
+    title: 'Blue water bottle with stickers',
+    description: 'Blue Hydro Flask bottle with national park stickers, left on the bleachers.',
+    category: 'Water Bottles', date: day('2026-11-29'),
+    location: point(40.74402, -74.02478), locationDescription: 'Schaefer Athletic Center bleachers',
+    verificationQuestion: 'Which national park is on the biggest sticker?',
+    status: 'Found'
+  }),
+  // Wallet: lost, matches the found wallet above
+  report({
+    _id: REPORT_IDS.lostWallet, userId: USER_IDS.alex, type: 'lost',
+    title: 'Brown leather wallet',
+    description: 'Brown leather bifold wallet with my Stevens ID and a Chase debit card.',
+    category: 'Wallets', date: day('2026-12-02'),
+    location: point(40.74102, -74.02941), locationDescription: 'Washington St near 5th St',
+    status: 'Lost'
   })
 ];
+
+// ---------------------------------------------------------------------------
+// Matches (scored with the same function the app uses)
+// ---------------------------------------------------------------------------
+const MATCH_PAIRS = [
+  {_id: id('656000000000000000000001'), lost: REPORT_IDS.lostPhone, found: REPORT_IDS.foundPhone},
+  {_id: id('656000000000000000000002'), lost: REPORT_IDS.lostKeys, found: REPORT_IDS.foundKeys},
+  {_id: id('656000000000000000000003'), lost: REPORT_IDS.lostBottle, found: REPORT_IDS.foundBottle},
+  {_id: id('656000000000000000000004'), lost: REPORT_IDS.lostWallet, found: REPORT_IDS.foundWallet}
+];
+
+const buildMatches = (reportDocs) => {
+  const byId = new Map(reportDocs.map((r) => [r._id.toString(), r]));
+  return MATCH_PAIRS.map((pair) => {
+    const lostReport = byId.get(pair.lost.toString());
+    const foundReport = byId.get(pair.found.toString());
+    const result = calculateMatchScore(lostReport, foundReport);
+    const later = lostReport.createdAt > foundReport.createdAt ? lostReport.createdAt : foundReport.createdAt;
+    return {
+      _id: pair._id,
+      lostReportId: lostReport._id,
+      foundReportId: foundReport._id,
+      lostUserId: lostReport.userId,
+      foundUserId: foundReport.userId,
+      score: result.score,
+      distanceMiles: result.distanceMiles,
+      daysApart: result.daysApart,
+      breakdown: result.breakdown,
+      createdAt: later
+    };
+  });
+};
+
+// Two notifications per match, one for each owner, like the app sends
+const buildMatchNotifications = (matchDocs, reportDocs) => {
+  const byId = new Map(reportDocs.map((r) => [r._id.toString(), r]));
+  const list = [];
+  let next = 7;
+  for (const m of matchDocs) {
+    const lostReport = byId.get(m.lostReportId.toString());
+    const foundReport = byId.get(m.foundReportId.toString());
+    const read = ['Approved', 'Returned'].includes(foundReport.status);
+    for (const [mine, other] of [[lostReport, foundReport], [foundReport, lostReport]]) {
+      list.push({
+        _id: id(`6550000000000000000000${String(next).padStart(2, '0')}`),
+        userId: mine.userId, type: 'match',
+        message: `Possible match (${m.score}%) for your report "${mine.title}": "${other.title}"`,
+        link: `/reports/${other._id}`, read, createdAt: m.createdAt
+      });
+      next += 1;
+    }
+  }
+  return list;
+};
 
 // ---------------------------------------------------------------------------
 // Claims
@@ -270,7 +345,7 @@ const buildConversations = () => [
 ];
 
 // ---------------------------------------------------------------------------
-// Notifications (match notifications are also created by the matching step)
+// Notifications (match notifications are added from buildMatchNotifications)
 // ---------------------------------------------------------------------------
 const buildNotifications = () => [
   {
@@ -325,21 +400,16 @@ const main = async () => {
   const conversationCol = await conversations();
   await conversationCol.insertMany(buildConversations());
 
-  const notificationCol = await notifications();
-  await notificationCol.insertMany(buildNotifications());
+  const matchCol = await matches();
+  const matchDocs = buildMatches(reportDocs);
+  await matchCol.insertMany(matchDocs);
 
-  // Matches are worked out by the matching code, the same way the app does it.
-  // Running it for the lost reports covers every lost/found pair.
-  let matchCount = 0;
-  for (const r of reportDocs) {
-    if (r.type === 'lost' && OPEN_STATUSES.includes(r.status)) {
-      const saved = await runMatchingForReport(r._id.toString());
-      matchCount += saved.length;
-    }
-  }
+  const notificationCol = await notifications();
+  const notificationDocs = [...buildNotifications(), ...buildMatchNotifications(matchDocs, reportDocs)];
+  await notificationCol.insertMany(notificationDocs);
 
   console.log(
-    `Seeded ${reportDocs.length} reports, 4 claims, 3 conversations and ${matchCount} matches.`
+    `Seeded ${reportDocs.length} reports, 4 claims, ${matchDocs.length} matches, 3 conversations and ${notificationDocs.length} notifications.`
   );
   console.log('Sample sign-ins (password Password123!): alex.kim@example.com, priya.patel@example.com, marcus.lee@example.com, admin@example.com');
 };

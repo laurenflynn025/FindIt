@@ -21,17 +21,31 @@ import {
 
 // GET /
 router.route('/').get(async (req, res) => {
+  try {
     res.render('home', {
         title: 'Home',
         user: req.session.user
     });
+  } catch (e) {
+    res.status(500).render('error', {
+      title: 'Server Error',
+      error: 'Internal Server Error'
+    });
+  }
 });
 
-// GET and POST /register 
+// GET and POST /register
 router
   .route('/register')
   .get(redirectIfAuthenticated, async (req, res) => {
-    res.render('register', { title: 'Register' });
+    try {
+      res.render('register', { title: 'Register' });
+    } catch (e) {
+      res.status(500).render('error', {
+        title: 'Server Error',
+        error: 'Internal Server Error'
+      });
+    }
   })
   .post(redirectIfAuthenticated, async (req, res) => {
     const body = req.body || {};
@@ -140,7 +154,14 @@ router
 router
   .route('/signin')
   .get(redirectIfAuthenticated, async (req, res) => {
-    res.render('signin', { title: 'Sign In' });
+    try {
+      res.render('signin', { title: 'Sign In' });
+    } catch (e) {
+      res.status(500).render('error', {
+        title: 'Server Error',
+        error: 'Internal Server Error'
+      });
+    }
   })
   .post(redirectIfAuthenticated, async (req, res) => {
     const body = req.body || {};
@@ -192,10 +213,17 @@ router
 });
 
 router.route('/signout').get(requireAuthentication, async (req, res) => {
+  try {
     req.session.destroy(() => {
         res.clearCookie('FindItSession');
         res.redirect('/');
     });
+  } catch (e) {
+    res.status(500).render('error', {
+      title: 'Server Error',
+      error: 'Internal Server Error'
+    });
+  }
 });
 
 // GET /profile 

@@ -140,6 +140,31 @@
     return trimmed;
   }
 
+  // Report photos: same limits as MAX_PHOTOS, MAX_PHOTO_BYTES and PHOTO_TYPES in helpers.js.
+  // files is a FileList from <input type="file">, keptCount is how many current photos stay.
+  var MAX_PHOTOS = 5;
+  var MAX_PHOTO_BYTES = 5 * 1024 * 1024;
+  var PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
+
+  function photos(files, keptCount) {
+    var errors = [];
+    var count = files ? files.length : 0;
+    if (count + (keptCount || 0) > MAX_PHOTOS) {
+      errors.push('A report can have at most ' + MAX_PHOTOS + ' photos');
+    }
+    for (var i = 0; i < count; i++) {
+      if (PHOTO_TYPES.indexOf(files[i].type) === -1) {
+        errors.push('Each photo must be a JPG, PNG, WebP or GIF image');
+      }
+      if (files[i].size > MAX_PHOTO_BYTES) {
+        errors.push('Each photo must be ' + MAX_PHOTO_BYTES / (1024 * 1024) + ' MB or smaller');
+      }
+    }
+    return errors.filter(function (message, index) {
+      return errors.indexOf(message) === index;
+    });
+  }
+
   // Search and map filters. Every filter is optional.
   function filters(raw) {
     var errors = [];
@@ -210,6 +235,7 @@
     claimAnswer: claimAnswer,
     messageText: messageText,
     objectId: objectId,
+    photos: photos,
     filters: filters,
     showErrors: showErrors
   };

@@ -225,6 +225,16 @@ export const OPEN_STATUSES = ['Lost', 'Found', 'Claim Pending', 'Approved'];
 
 export const CLAIM_STATUSES = ['Pending', 'Approved', 'Denied', 'Cancelled'];
 
+//report photos: how many, how big, and which image types (with the file extension to save as)
+export const MAX_PHOTOS = 5;
+export const MAX_PHOTO_BYTES = 5 * 1024 * 1024;
+export const PHOTO_TYPES = {
+  'image/jpeg': '.jpg',
+  'image/png': '.png',
+  'image/webp': '.webp',
+  'image/gif': '.gif'
+};
+
 //error with an HTTP status code, for "not found" and "not allowed" cases.
 //plain string errors are treated as 400 (bad input) by the routes.
 export class StatusError extends Error {

@@ -1,4 +1,6 @@
 import {ObjectId} from 'mongodb';
+import fs from 'fs/promises';
+import path from 'path';
 import {reports} from '../config/mongoCollections.js';
 import {
   idCheck,
@@ -15,6 +17,7 @@ import {
   verificationQuestionCheck,
   reportStatusCheck,
   OPEN_STATUSES,
+  MAX_PHOTOS,
   StatusError
 } from '../helpers.js';
 import {formatReport} from './reportFormat.js';
@@ -63,13 +66,33 @@ const photosCheck = (photos) => {
   if (!Array.isArray(photos)) {
     throw 'Photos must be an array of paths';
   }
+  if (photos.length > MAX_PHOTOS) {
+    throw `A report can have at most ${MAX_PHOTOS} photos`;
+  }
   return photos.map((p) => {
-    const path = stringCheck(p, 'Photo path', 1, 200);
-    if (!path.startsWith('/public/uploads/') || path.includes('..')) {
+    const photoPath = stringCheck(p, 'Photo path', 1, 200);
+    if (!/^\/public\/uploads\/[A-Za-z0-9._-]+$/.test(photoPath) || photoPath.includes('..')) {
       throw 'Photo paths must be inside /public/uploads/';
     }
-    return path;
+    return photoPath;
   });
+};
+
+// Deletes uploaded photo files from public/uploads. Files that are already gone are skipped.
+export const deletePhotoFiles = async (photos) => {
+  if (!Array.isArray(photos)) {
+    return;
+  }
+  for (const p of photos) {
+    if (typeof p !== 'string' || !p.startsWith('/public/uploads/')) {
+      continue;
+    }
+    try {
+      await fs.unlink(path.join('public', 'uploads', path.basename(p)));
+    } catch (e) {
+      // the file was already removed
+    }
+  }
 };
 
 // Checks every field of a report form. Used by createReport and updateReport.
@@ -359,5 +382,6 @@ export const removeReport = async (reportId) => {
   if (result.deletedCount !== 1) {
     throw new StatusError(500, 'Could not delete the report');
   }
+  await deletePhotoFiles(existing.photos);
   return {deleted: true, report: formatReport(existing)};
 };
