@@ -50,10 +50,12 @@ export const attachNavData = async (req, res, next) => {
   res.locals.isLoggedIn = false;
   res.locals.unreadNotificationCount = 0;
   res.locals.unreadMessageCount = 0;
+  res.local.admin = false;
   if (!req.session.user || !req.session.user._id) {
     return next();
   }
   res.locals.isLoggedIn = true;
+  res.locals.isAdmin = req.session.user.role === 'admin';
   try {
     const userId = req.session.user._id.toString();
     res.locals.unreadNotificationCount = await getUnreadCount(userId);

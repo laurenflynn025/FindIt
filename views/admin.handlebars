@@ -1,0 +1,121 @@
+<h1>Admin dashboard</h1>
+
+{{#if message}}
+  <p class="success" role="status">{{message}}</p>
+{{/if}}
+
+<h2>Activity</h2>
+<ul class="admin-stats">
+  <li><span class="admin-stat-number">{{stats.totalUsers}}</span> <span class="admin-stat-label">Users</span></li>
+  <li><span class="admin-stat-number">{{stats.totalReports}}</span> <span class="admin-stat-label">Reports</span></li>
+  <li><span class="admin-stat-number">{{stats.reportsThisWeek}}</span> <span class="admin-stat-label">New reports in the last 7 days</span></li>
+  <li><span class="admin-stat-number">{{stats.returnedCount}}</span> <span class="admin-stat-label">Items returned</span></li>
+  <li><span class="admin-stat-number">{{stats.totalClaims}}</span> <span class="admin-stat-label">Claims</span></li>
+  <li><span class="admin-stat-number">{{stats.totalConversations}}</span> <span class="admin-stat-label">Conversations</span></li>
+</ul>
+
+<div class="admin-breakdowns">
+  <section class="panel" aria-labelledby="by-status-heading">
+    <h2 id="by-status-heading">Reports by status</h2>
+    {{#if stats.reportsByStatus.length}}
+      <table class="admin-table">
+        <thead><tr><th scope="col">Status</th><th scope="col" class="num">Reports</th></tr></thead>
+        <tbody>
+          {{#each stats.reportsByStatus}}
+            <tr><td>{{label}}</td><td class="num">{{count}}</td></tr>
+          {{/each}}
+        </tbody>
+      </table>
+    {{else}}
+      <p>No reports yet.</p>
+    {{/if}}
+  </section>
+
+  <section class="panel" aria-labelledby="by-type-heading">
+    <h2 id="by-type-heading">Lost and found</h2>
+    {{#if stats.reportsByType.length}}
+      <table class="admin-table">
+        <thead><tr><th scope="col">Type</th><th scope="col" class="num">Reports</th></tr></thead>
+        <tbody>
+          {{#each stats.reportsByType}}
+            <tr><td>{{label}}</td><td class="num">{{count}}</td></tr>
+          {{/each}}
+        </tbody>
+      </table>
+    {{else}}
+      <p>No reports yet.</p>
+    {{/if}}
+  </section>
+
+  <section class="panel" aria-labelledby="categories-heading">
+    <h2 id="categories-heading">Top categories</h2>
+    {{#if stats.topCategories.length}}
+      <table class="admin-table">
+        <thead><tr><th scope="col">Category</th><th scope="col" class="num">Reports</th></tr></thead>
+        <tbody>
+          {{#each stats.topCategories}}
+            <tr><td>{{label}}</td><td class="num">{{count}}</td></tr>
+          {{/each}}
+        </tbody>
+      </table>
+    {{else}}
+      <p>No reports yet.</p>
+    {{/if}}
+  </section>
+
+  <section class="panel" aria-labelledby="claims-heading">
+    <h2 id="claims-heading">Claims by status</h2>
+    {{#if stats.claimsByStatus.length}}
+      <table class="admin-table">
+        <thead><tr><th scope="col">Status</th><th scope="col" class="num">Claims</th></tr></thead>
+        <tbody>
+          {{#each stats.claimsByStatus}}
+            <tr><td>{{label}}</td><td class="num">{{count}}</td></tr>
+          {{/each}}
+        </tbody>
+      </table>
+    {{else}}
+      <p>No claims yet.</p>
+    {{/if}}
+  </section>
+</div>
+
+<h2>All reports</h2>
+{{#if reports.length}}
+  <div class="admin-table-wrap">
+    <table class="admin-table">
+      <thead>
+        <tr>
+          <th scope="col">Report</th>
+          <th scope="col">Type</th>
+          <th scope="col">Status</th>
+          <th scope="col">Category</th>
+          <th scope="col">Posted by</th>
+          <th scope="col">Posted</th>
+          <th scope="col"><span class="visually-hidden">Actions</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        {{#each reports}}
+          <tr>
+            <td><a href="/reports/{{_id}}">{{title}}</a></td>
+            <td>{{type}}</td>
+            <td>{{status}}</td>
+            <td>{{category}}</td>
+            <td>{{ownerUsername}}</td>
+            <td>{{postedDate}}</td>
+            <td>
+              <form class="admin-remove-form" action="/admin/reports/{{_id}}/delete" method="POST" data-title="{{title}}">
+                <button type="submit" class="button-danger">Remove<span class="visually-hidden"> {{title}}</span></button>
+              </form>
+            </td>
+          </tr>
+        {{/each}}
+      </tbody>
+    </table>
+  </div>
+{{else}}
+  <p>No reports yet.</p>
+{{/if}}
+
+<script src="/public/js/admin.js"></script>
