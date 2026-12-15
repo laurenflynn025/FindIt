@@ -61,6 +61,11 @@
     if (type === 'found' && form.elements.verificationQuestion) {
       run(v.verificationQuestion, form.elements.verificationQuestion.value);
     }
+    if (form.elements.photos) {
+      var current = form.querySelectorAll('input[name="removePhotos"]').length;
+      var removing = form.querySelectorAll('input[name="removePhotos"]:checked').length;
+      errors = errors.concat(v.photos(form.elements.photos.files, current - removing));
+    }
 
     if (errors.length > 0) {
       event.preventDefault();

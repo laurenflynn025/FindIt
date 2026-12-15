@@ -1,5 +1,5 @@
 <h1>Edit report</h1>
-<form id="report-form" action="/reports/{{report._id}}/edit" method="post" novalidate>
+<form id="report-form" action="/reports/{{report._id}}/edit" method="post" enctype="multipart/form-data" novalidate>
   {{> reportFormFields isEdit=true}}
   <button type="submit">Save changes</button>
   <a href="/reports/{{report._id}}">Cancel</a>

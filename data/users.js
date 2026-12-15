@@ -128,7 +128,7 @@ export const updateUser = async (id, firstName, lastName, username, email, city,
 
   const emailTaken = await userCollection.findOne({email: email, _id: {$ne: userId}});
   if(emailTaken){
-    throw `there is already and account with this email`;
+    throw `there is already an account with this email`;
   }
 
   const usernameTaken = await userCollection.findOne({username: username, _id: {$ne: userId}});

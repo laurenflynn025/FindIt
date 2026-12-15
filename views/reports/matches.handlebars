@@ -32,9 +32,10 @@
               </p>
               <p class="match-facts">{{distanceText}} away &middot; {{daysApartText}} &middot; {{other.dateString}}</p>
               <div class="button-row">
-                <form action="/conversations" method="post">
+                <form action="/conversations" method="post" class="start-conversation" novalidate>
                   <input type="hidden" name="reportId" value="{{other._id}}" />
                   <input type="hidden" name="myReportId" value="{{../report._id}}" />
+                  <div class="form-errors" role="alert" hidden></div>
                   <button type="submit" class="button-secondary">Message</button>
                 </form>
                 {{#if canClaim}}
@@ -55,3 +56,5 @@
 {{else}}
   <p>You have no open reports. <a href="/reports/new">Report an item</a> and we will look for matches.</p>
 {{/if}}
+<script src="/public/js/validation.js"></script>
+<script src="/public/js/report_show.js"></script>

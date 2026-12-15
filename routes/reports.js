@@ -12,7 +12,10 @@ import {
   formatDateTime,
   readReportForm,
   reportFormView,
-  todayString
+  todayString,
+  readPhotoUpload,
+  checkPhotoFiles,
+  savePhotoFiles
 } from './routeUtils.js';
 
 const router = Router();
@@ -36,17 +39,21 @@ router.get('/new', requireAuthentication, async (req, res) => {
   }
 });
 
-router.post('/', requireAuthentication, async (req, res) => {
+router.post('/', requireAuthentication, readPhotoUpload, async (req, res) => {
   const {info, errors, values} = readReportForm(req.body || {});
+  errors.push(...req.photoErrors, ...checkPhotoFiles(req.files));
   if (errors.length > 0) {
     return res
       .status(400)
       .render('reports/new', reportFormView(values, {title: 'Report an item', errors}));
   }
+  let photos = [];
   try {
-    const report = await reportsData.createReport(sessionUserId(req), info);
+    photos = await savePhotoFiles(req.files);
+    const report = await reportsData.createReport(sessionUserId(req), {...info, photos});
     return res.redirect(`/reports/${report._id}`);
   } catch (e) {
+    await reportsData.deletePhotoFiles(photos);
     if (typeof e === 'string') {
       return res
         .status(400)
@@ -369,7 +376,8 @@ router.get('/:id/edit', requireAuthentication, async (req, res) => {
       latitude: report.latitude,
       longitude: report.longitude,
       locationDescription: report.locationDescription,
-      verificationQuestion: report.verificationQuestion
+      verificationQuestion: report.verificationQuestion,
+      photos: report.photos
     };
     return res.render(
       'reports/edit',
@@ -380,7 +388,7 @@ router.get('/:id/edit', requireAuthentication, async (req, res) => {
   }
 });
 
-router.post('/:id/edit', requireAuthentication, async (req, res) => {
+router.post('/:id/edit', requireAuthentication, readPhotoUpload, async (req, res) => {
   let report;
   try {
     report = await getOwnedReport(req);
@@ -388,19 +396,41 @@ router.post('/:id/edit', requireAuthentication, async (req, res) => {
     return renderError(res, e);
   }
 
-  const {info, errors, values} = readReportForm(req.body || {}, report.type);
+  const body = req.body || {};
+  const {info, errors, values} = readReportForm(body, report.type);
   values._id = report._id;
+  const currentPhotos = report.photos || [];
+  values.photos = currentPhotos;
   const editTitle = `Edit: ${report.title}`;
+
+  // photos the user ticked to remove must be ones this report has
+  let toRemove = body.removePhotos;
+  if (toRemove === undefined) {
+    toRemove = [];
+  } else if (!Array.isArray(toRemove)) {
+    toRemove = [toRemove];
+  }
+  toRemove = toRemove.map(clean);
+  if (toRemove.some((p) => !currentPhotos.includes(p))) {
+    errors.push('You can only remove photos that belong to this report');
+  }
+  const keptPhotos = currentPhotos.filter((p) => !toRemove.includes(p));
+  errors.push(...req.photoErrors, ...checkPhotoFiles(req.files, keptPhotos.length));
+
   if (errors.length > 0) {
     return res
       .status(400)
       .render('reports/edit', reportFormView(values, {title: editTitle, errors}));
   }
+  let newPhotos = [];
   try {
+    newPhotos = await savePhotoFiles(req.files);
     const {type, ...updates} = info;
-    await reportsData.updateReport(report._id, updates);
+    await reportsData.updateReport(report._id, {...updates, photos: [...keptPhotos, ...newPhotos]});
+    await reportsData.deletePhotoFiles(currentPhotos.filter((p) => toRemove.includes(p)));
     return res.redirect(`/reports/${report._id}`);
   } catch (e) {
+    await reportsData.deletePhotoFiles(newPhotos);
     if (typeof e === 'string') {
       return res
         .status(400)

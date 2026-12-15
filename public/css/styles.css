@@ -194,6 +194,18 @@ fieldset {
   height: auto;
 }
 
+.photo-edit-list li {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+main .photo-edit-list label {
+  display: inline;
+  margin: 0;
+  font-weight: 400;
+}
+
 /* Maps (Leaflet needs an explicit height) */
 .map {
   width: 100%;

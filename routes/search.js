@@ -79,17 +79,24 @@ router.get('/', async (req, res) => {
         }
     }
 
-    const count = results.length;
-    return res.status(errors.length > 0 ? 400 : 200).render('search', {
-        title: 'Search Reports',
-        form: buildForm(form),
-        includeClosed: form.includeClosed === 'true',
-        maxDate: todayString(),
-        hasErrors: errors.length > 0, 
-        errors: errors,
-        results: results, 
-        countLabel: `${count} report${count === 1 ? '' : 's'} found`
-    });
+    try {
+        const count = results.length;
+        return res.status(errors.length > 0 ? 400 : 200).render('search', {
+            title: 'Search Reports',
+            form: buildForm(form),
+            includeClosed: form.includeClosed === 'true',
+            maxDate: todayString(),
+            hasErrors: errors.length > 0,
+            errors: errors,
+            results: results,
+            countLabel: `${count} report${count === 1 ? '' : 's'} found`
+        });
+    } catch (e) {
+        return res.status(500).render('error', {
+            title: 'Server Error',
+            error: 'Internal Server Error'
+        });
+    }
 });
 
 export default router;

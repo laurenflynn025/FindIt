@@ -156,3 +156,6 @@ vite.config.ts.timestamp-*
 .nx/workspace-data
 .nx/migrate-runs
 node_modules/
+
+# report photos uploaded while running the app
+public/uploads/
