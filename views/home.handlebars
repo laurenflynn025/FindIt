@@ -1,8 +1,35 @@
-<h1>FindIt</h1>
-<p>Report, find and recover lost belongings.</p>
+<section class="home-hero">
+  <h1>Lost something on campus? Found something?</h1>
+  <p>Post what you lost or found. FindIt compares reports by description, place and date, and points you to likely matches.</p>
+  <div class="home-actions">
+    {{#if isLoggedIn}}
+      <a class="button" href="/reports/new">Report an item</a>
+      <a class="button-secondary" href="/search">Search reports</a>
+      <a class="button-secondary" href="/reports/map">Open the map</a>
+    {{else}}
+      <a class="button" href="/register">Create an account</a>
+      <a class="button-secondary" href="/search">Search reports</a>
+      <a class="button-secondary" href="/signin">Sign in</a>
+    {{/if}}
+  </div>
+</section>
 
-{{#if user}}
-  <p>Signed in as {{user.username}}. <a href="/profile">Your profile</a> · <a href="/signout">Sign out</a></p>
-{{else}}
-  <p><a href="/signin">Sign in</a> or <a href="/register">create an account</a>.</p>
-{{/if}}
+<h2>How it works</h2>
+<ol class="home-steps">
+  <li>
+    <h3>Report it</h3>
+    <p>Describe the item and click where you lost or found it on the map.</p>
+  </li>
+  <li>
+    <h3>Get matched</h3>
+    <p>FindIt suggests reports that look like the same item.</p>
+  </li>
+  <li>
+    <h3>Prove it's yours</h3>
+    <p>Answer the finder's question, like what's written inside.</p>
+  </li>
+  <li>
+    <h3>Get it back</h3>
+    <p>Message the finder to arrange the return. You both confirm once it's handed over.</p>
+  </li>
+</ol>

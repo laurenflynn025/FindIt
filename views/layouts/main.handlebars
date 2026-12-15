@@ -3,36 +3,46 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>{{title}}</title>
+    <title>{{title}} | FindIt</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Fredoka:wght@500;600&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="/public/css/styles.css" />
   </head>
   <body>
-    <header>
-      <a href="/">FindIt</a>
-      <nav aria-label="Main">
-        <ul class="nav-links">
-          <li><a href="/reports/map">Map</a></li>
-          <li><a href="/search">Search</a></li>
-          {{#if isLoggedIn}}
-            <li><a href="/reports/new">Report an item</a></li>
-            <li><a href="/reports/matches">My matches</a></li>            <li>
-              <a href="/conversations">Messages{{#if unreadMessageCount}} <span class="nav-count">{{unreadMessageCount}}<span class="visually-hidden"> unread</span></span>{{/if}}</a>
-            </li>
-            <li>
-              <a href="/notifications">Notifications{{#if unreadNotificationCount}} <span class="nav-count">{{unreadNotificationCount}}<span class="visually-hidden"> unread</span></span>{{/if}}</a>
-            </li>
-            <li><a href="/profile">Profile</a></li>
-            <li><a href="/signout">Sign out</a></li>
-          {{else}}
-            <li><a href="/signin">Sign in</a></li>
-            <li><a href="/register">Register</a></li>
-          {{/if}}
-        </ul>
-      </nav>
+    <a class="skip-link" href="#main">Skip to main content</a>
+    <header class="site-header">
+      <div class="site-header-inner">
+        <a class="brand" href="/">FindIt</a>
+        <nav aria-label="Main">
+          <ul class="nav-links">
+            <li><a href="/reports/map">Map</a></li>
+            <li><a href="/search">Search</a></li>
+            {{#if isLoggedIn}}
+              <li><a href="/reports/new">Report an item</a></li>
+              <li><a href="/reports/matches">My matches</a></li>
+              <li>
+                <a href="/conversations">Messages{{#if unreadMessageCount}} <span class="nav-count">{{unreadMessageCount}}<span class="visually-hidden"> unread</span></span>{{/if}}</a>
+              </li>
+              <li>
+                <a href="/notifications">Notifications{{#if unreadNotificationCount}} <span class="nav-count">{{unreadNotificationCount}}<span class="visually-hidden"> unread</span></span>{{/if}}</a>
+              </li>
+              <li><a href="/profile">Profile</a></li>
+              <li><a href="/signout">Sign out</a></li>
+            {{else}}
+              <li><a href="/signin">Sign in</a></li>
+              <li><a href="/register">Register</a></li>
+            {{/if}}
+          </ul>
+        </nav>
+      </div>
     </header>
-    <main>
+    <main id="main">
       {{{body}}}
     </main>
+    <footer class="site-footer">
+      <p>FindIt, a CS 546 final project by Lauren Flynn, Anshu Sharma, Neil Motiani and Yifan Lou.</p>
+    </footer>
     <script src="/public/js/form_validate.js"></script>
   </body>
 </html>
