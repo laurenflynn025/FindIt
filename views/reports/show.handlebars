@@ -39,8 +39,18 @@
     {{#if pendingClaimCount}}
       <p>You have {{pendingClaimCount}} claim(s) waiting for your review.</p>
     {{/if}}
-    {{#if canEdit}}
-      <p><a class="button" href="/reports/{{report._id}}/edit">Edit report</a></p>
+    <div class="button-row">
+      {{#if canEdit}}
+        <a class="button" href="/reports/{{report._id}}/edit">Edit report</a>
+      {{/if}}
+      {{#if canClose}}
+        <form action="/reports/{{report._id}}/close" method="post" class="confirm-action" data-confirm="Close this report? It will be hidden from the map and matching, and any open claims will be cancelled. You cannot reopen it.">
+          <button type="submit" class="button-secondary">Close report</button>
+        </form>
+      {{/if}}
+    </div>
+    {{#if canClose}}
+      <p class="help">Close the report if you got the item back some other way or no longer need it.</p>
     {{/if}}
   </section>
 {{/if}}
